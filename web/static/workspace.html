@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Workspace · Victreat Oncology Research Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=9" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body class="app-body">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <div class="app-shell">
+
+    <!-- Left Sidebar (260px) -->
+    <aside class="app-sidebar" id="appSidebar" aria-label="Workspace navigation">
+      <div class="sidebar-brand">
+        <a href="/" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v18M6 8c3.5 1.8 8.5 1.8 12 0M6 16c3.5-1.8 8.5-1.8 12 0"/>
+            </svg>
+          </span>
+          <span>Victreat</span>
+        </a>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <a href="/" class="btn btn-ghost btn-xs" title="Return to landing overview">Overview</a>
+          <button class="btn btn-ghost btn-xs sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-section-label">Workspace</div>
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button class="sidebar-item active" data-view="repo">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>
+          </svg>
+          <span>Repository</span>
+          <span class="sidebar-count" id="navCountRepo">0</span>
+        </button>
+
+        <button class="sidebar-item" data-view="search">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <span>Live API search</span>
+        </button>
+
+        <button class="sidebar-item" data-view="scrape">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <span>Scrape URLs</span>
+        </button>
+
+        <button class="sidebar-item" data-view="eval">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>
+          </svg>
+          <span>Access evaluation</span>
+          <span class="sidebar-count" id="navCountLogs">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section-label">Pipeline policy</div>
+      <div class="sidebar-policies">
+        <label class="policy-toggle">
+          <span>Playwright fallback</span>
+          <input type="checkbox" id="chkBrowser" checked />
+        </label>
+        <label class="policy-toggle">
+          <span>Respect robots.txt</span>
+          <input type="checkbox" id="chkRobots" checked />
+        </label>
+      </div>
+
+      <div class="sidebar-footer" style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn btn-secondary btn-sm" id="btnLoadDemo" style="width:100%;" title="Clear database and load clean presentation dataset (Shortcut: R)">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+          </svg>
+          <span>Reset demo data</span>
+        </button>
+        <button class="btn btn-ghost btn-xs" id="btnShowShortcuts" style="width:100%; justify-content:space-between;" title="View stage keyboard shortcuts (?)">
+          <span>Stage shortcuts</span>
+          <span class="keycap">?</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Fluid Main Content -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-title-group">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>
+            </svg>
+          </button>
+          <h1 class="topbar-title" id="topbarViewTitle">Repository</h1>
+          <span id="topbarShortcutHint" style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-muted);">
+            <span class="keycap">/</span>
+            <span>to filter</span>
+          </span>
+        </div>
+
+        <div class="topbar-actions" id="topbarExportGroup">
+          <a class="btn btn-ghost btn-xs" id="btnTopExportCsv" href="/api/export/trials?format=csv">Export CSV</a>
+          <a class="btn btn-ghost btn-xs" id="btnTopExportJson" href="/api/export/trials?format=json">Export JSON</a>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- Numbers-Only Overview Stat Row -->
+        <section class="stat-row" aria-label="Repository summary">
+          <div class="stat-card">
+            <div class="stat-label">Clinical trials</div>
+            <div class="stat-value tabular" id="statTrials">0</div>
+            <div class="stat-meta">ClinicalTrials.gov API v2</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Research papers</div>
+            <div class="stat-value tabular" id="statPapers">0</div>
+            <div class="stat-meta">PubMed &amp; Europe PMC</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Cancer drugs</div>
+            <div class="stat-value tabular" id="statDrugs">0</div>
+            <div class="stat-meta">ChEMBL + OpenFDA labels</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">API reliability</div>
+            <div class="stat-value tabular" id="statApiRate">100%</div>
+            <div class="stat-meta" id="statAttemptsMeta">0 logged attempts</div>
+          </div>
+        </section>
+
+        <!-- VIEW 1: REPOSITORY -->
+        <section class="view-panel active" id="view-repo">
+          <div class="toolbar">
+            <div class="segmented" id="repoTypeRail" role="tablist" aria-label="Record type">
+              <button class="seg-btn active" data-dtype="trials" role="tab" aria-selected="true">Clinical trials <span class="seg-count" id="tabCountTrials"></span></button>
+              <button class="seg-btn" data-dtype="papers" role="tab" aria-selected="false">Research papers <span class="seg-count" id="tabCountPapers"></span></button>
+              <button class="seg-btn" data-dtype="drugs" role="tab" aria-selected="false">Cancer drugs <span class="seg-count" id="tabCountDrugs"></span></button>
+              <button class="seg-btn" data-dtype="pages" role="tab" aria-selected="false">Scraped pages <span class="seg-count" id="tabCountPages"></span></button>
+            </div>
+
+            <div style="display:flex; gap:8px; align-items:center; flex:1; max-width:520px; justify-content:flex-end;">
+              <select class="select" id="repoStatusFilter" style="width:170px; height:36px; font-size:13px;" aria-label="Filter trial status">
+                <option value="">All statuses</option>
+                <option value="RECRUITING">Recruiting</option>
+                <option value="COMPLETED">Completed</option>
+                <option value="ACTIVE_NOT_RECRUITING">Active, not recruiting</option>
+                <option value="NOT_YET_RECRUITING">Not yet recruiting</option>
+                <option value="TERMINATED">Terminated</option>
+              </select>
+              <input type="search" class="input" id="repoFilterInput" style="height:36px; font-size:13px;" placeholder="Filter records" aria-label="Filter records" />
+            </div>
+          </div>
+
+          <div class="table-container" id="repoTableWrap"></div>
+        </section>
+
+        <!-- VIEW 2: LIVE API SEARCH -->
+        <section class="view-panel" id="view-search">
+          <div class="panel-card">
+            <div class="fig-tag" style="margin-bottom:6px;">Official biomedical registries</div>
+            <p style="margin-bottom:14px; font-size:13.5px; color:var(--ink-secondary);">
+              Query live public registries by condition, drug, or study status. Every returned record is normalized and saved automatically to your local SQLite repository.
+            </p>
+            <div class="preset-header">
+              <span class="mono" style="font-size:11.5px; color:var(--ink-muted);">Stage search shortcuts</span>
+              <label class="autorun-toggle">
+                <input type="checkbox" id="chkSearchAutoRun" checked />
+                <span>Auto-run on click</span>
+              </label>
+            </div>
+            <div class="preset-strip">
+              <button class="btn btn-secondary btn-xs search-preset" data-type="trials" data-cond="breast cancer" data-q="pembrolizumab">Breast cancer · Pembrolizumab</button>
+              <button class="btn btn-secondary btn-xs search-preset" data-type="drugs" data-cond="lung cancer" data-q="osimertinib">Lung cancer · Osimertinib</button>
+              <button class="btn btn-secondary btn-xs search-preset" data-type="papers" data-cond="breast cancer" data-q="pembrolizumab triple negative">TNBC immunotherapy papers</button>
+              <button class="btn btn-secondary btn-xs search-preset" data-type="trials" data-cond="melanoma" data-q="mRNA">Melanoma · mRNA vaccine</button>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="searchType">Registry</label>
+                <select class="select" id="searchType">
+                  <option value="trials">Clinical trials (ClinicalTrials.gov v2)</option>
+                  <option value="papers">Research papers (PubMed / Europe PMC)</option>
+                  <option value="drugs">Cancer drugs (ChEMBL + OpenFDA)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="searchCondition">Condition</label>
+                <input class="input" id="searchCondition" value="breast cancer" />
+              </div>
+              <div class="field">
+                <label for="searchQuery">Keyword or drug</label>
+                <input class="input" id="searchQuery" placeholder="e.g. pembrolizumab" />
+              </div>
+            </div>
+
+            <!-- Dynamic Registry-Specific Filters -->
+            <div class="field-grid" style="margin-top:16px;">
+              <div class="field" id="filterTrialStatusWrap">
+                <label for="searchTrialStatus">Trial status</label>
+                <select class="select" id="searchTrialStatus">
+                  <option value="">Any status</option>
+                  <option value="RECRUITING">Recruiting</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="ACTIVE_NOT_RECRUITING">Active, not recruiting</option>
+                  <option value="NOT_YET_RECRUITING">Not yet recruiting</option>
+                </select>
+              </div>
+
+              <div class="field" id="filterPaperYearsWrap" style="display:none;">
+                <label for="searchYearFrom">Published from year</label>
+                <input class="input" id="searchYearFrom" type="number" min="1990" max="2030" placeholder="2020" />
+              </div>
+
+              <div class="field" id="filterPaperOpenWrap" style="display:none; justify-content:flex-end;">
+                <label class="policy-toggle" style="height:40px; padding:0 12px; border:1px solid var(--hairline-strong); border-radius:8px;">
+                  <span>Open access only</span>
+                  <input type="checkbox" id="searchOpenAccess" />
+                </label>
+              </div>
+
+              <div class="field" id="filterDrugApprovedWrap" style="display:none; justify-content:flex-end;">
+                <label class="policy-toggle" style="height:40px; padding:0 12px; border:1px solid var(--hairline-strong); border-radius:8px;">
+                  <span>Approved drugs only</span>
+                  <input type="checkbox" id="searchApprovedOnly" checked />
+                </label>
+              </div>
+
+              <div class="field">
+                <label for="searchLimit">Result limit</label>
+                <input class="input mono" id="searchLimit" type="number" min="1" max="50" value="12" />
+              </div>
+
+              <div class="field" style="justify-content:flex-end;">
+                <button class="btn btn-accent" id="btnExecuteSearch" style="height:40px;">Search official APIs</button>
+              </div>
+            </div>
+
+            <div class="mono" style="margin-top:16px; font-size:12px; color:var(--ink-muted);" id="searchStatus">
+              Ready to query ClinicalTrials.gov, PubMed, Europe PMC, ChEMBL, and OpenFDA.
+            </div>
+            <div id="searchEventsWrap"></div>
+          </div>
+
+          <div class="table-container" id="searchResultsWrap" style="margin-top:20px; display:none;"></div>
+        </section>
+
+        <!-- VIEW 3: SCRAPE URLS PIPELINE -->
+        <section class="view-panel" id="view-scrape">
+          <div class="panel-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
+              <div>
+                <div class="fig-tag">Multi-tier access pipeline</div>
+                <p style="margin-top:4px; font-size:13.5px; color:var(--ink-secondary);">
+                  Paste up to 10 URLs (one per line) or trigger a one-click stage shortcut to demonstrate robots.txt compliance, Playwright fallback, and official API enrichment.
+                </p>
+              </div>
+              <label class="autorun-toggle">
+                <input type="checkbox" id="chkScrapeAutoRun" checked />
+                <span>Auto-run on click</span>
+              </label>
+            </div>
+
+            <div class="preset-strip" aria-label="Stage scraping shortcuts">
+              <button class="btn btn-secondary btn-xs scrape-preset" data-preset="tier1" title="Fast Tier 1 static HTML + entity enrichment">
+                <span class="preset-tier ok">T1</span> Static page (Wikipedia)
+              </button>
+              <button class="btn btn-secondary btn-xs scrape-preset" data-preset="tier2" title="JS SPA shell triggers Playwright Chromium fallback">
+                <span class="preset-tier warn">T2</span> JS SPA (ClinicalTrials.gov)
+              </button>
+              <button class="btn btn-secondary btn-xs scrape-preset" data-preset="tier3" title="Inaccessible URL pivots cleanly to official biomedical APIs">
+                <span class="preset-tier accent">T3</span> API fail-over (KEYNOTE-355)
+              </button>
+              <button class="btn btn-primary btn-xs scrape-preset" data-preset="batch" title="Run Tier 1, Tier 2, and Tier 3 together in one stage batch">
+                Full 3-tier stage batch
+              </button>
+              <button class="btn btn-ghost btn-xs" id="btnClearScrapeUrls" title="Clear URL input">Clear</button>
+            </div>
+
+            <textarea class="textarea" id="scrapeUrlsInput" placeholder="https://clinicaltrials.gov/study/NCT02819518&#10;https://en.wikipedia.org/wiki/Pembrolizumab"></textarea>
+
+            <div class="field-grid" style="margin-top:16px;">
+              <div class="field">
+                <label for="scrapeCondition">Fallback condition (if blocked)</label>
+                <input class="input" id="scrapeCondition" value="cancer" />
+              </div>
+
+              <div class="field">
+                <label>Enrichment targets</label>
+                <div style="display:flex; gap:14px; align-items:center; height:40px; font-size:13px; color:var(--ink-secondary);">
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="checkbox" class="scrape-type-chk" value="trials" checked style="accent-color:var(--accent);" /> Trials
+                  </label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="checkbox" class="scrape-type-chk" value="papers" checked style="accent-color:var(--accent);" /> Papers
+                  </label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="checkbox" class="scrape-type-chk" value="drugs" checked style="accent-color:var(--accent);" /> Drugs
+                  </label>
+                </div>
+              </div>
+
+              <div class="field" style="justify-content:flex-end;">
+                <button class="btn btn-accent" id="btnRunScrape" style="height:40px;">Run 3-tier pipeline</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="scrapeOutputWrap" style="margin-top:20px;"></div>
+        </section>
+
+        <!-- VIEW 4: ACCESS EVALUATION -->
+        <section class="view-panel" id="view-eval">
+          <div class="panel-card" style="margin-bottom:20px; padding:16px 20px;">
+            <div class="fig-tag">Empirical evaluation</div>
+            <p style="margin-top:6px; font-size:14.5px; color:var(--ink); line-height:1.55;">
+              Compare success rates and average response latency across plain HTTP, headless Playwright rendering, and official biomedical APIs using live logged telemetry.
+            </p>
+          </div>
+
+          <!-- Tier Summary Strip -->
+          <div class="eval-tier-strip" id="evalTierSummary" aria-label="Tier performance summary"></div>
+
+          <!-- Asymmetric 2/3 Primary Chart + 1/3 Ranked Latency Breakdown -->
+          <div class="eval-grid">
+            <div class="chart-panel">
+              <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                <h2 style="font-size:15px; font-weight:500;">Success rate by access tier</h2>
+                <span class="mono" style="font-size:12px; color:var(--ink-muted);">Percentage (%)</span>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chartTierSuccess"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-panel">
+              <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                <h2 style="font-size:15px; font-weight:500;">Latency &amp; volume</h2>
+                <span class="mono" style="font-size:12px; color:var(--ink-muted);">Avg ms</span>
+              </div>
+              <div class="rank-list" id="evalRankList"></div>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="segmented" id="evalMethodRail">
+              <button class="seg-btn active" data-method="">All tiers</button>
+              <button class="seg-btn" data-method="http">HTTP</button>
+              <button class="seg-btn" data-method="browser">Browser</button>
+              <button class="seg-btn" data-method="api">API</button>
+            </div>
+            <span class="mono" style="font-size:12px; color:var(--ink-muted);" id="evalLogCountMeta">Showing recent access attempts</span>
+          </div>
+
+          <div class="table-container" id="evalLogTableWrap"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-Over Record Dossier Drawer -->
+  <div class="drawer-backdrop" id="recordDrawer">
+    <div class="drawer-sheet" role="dialog" aria-modal="true" aria-labelledby="recDrawerTitle">
+      <div class="drawer-head">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button class="btn btn-ghost btn-xs" id="recDrawerBack" style="display:none; height:24px; padding:0 8px;" aria-label="Back to previous record">&larr; Back</button>
+            <div class="fig-tag" id="recDrawerKicker">Record dossier</div>
+          </div>
+          <h2 class="drawer-title" id="recDrawerTitle"></h2>
+        </div>
+        <button class="btn btn-ghost btn-xs" id="recDrawerClose" aria-label="Close dossier">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="recDrawerBody"></div>
+    </div>
+  </div>
+
+  <!-- Stage Keyboard Shortcuts Modal -->
+  <div class="modal-backdrop" id="shortcutsModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+      <div class="modal-head">
+        <div>
+          <div class="fig-tag">Presenter controls</div>
+          <h2 id="shortcutsTitle" style="margin-top:4px; font-family:var(--font-display); font-size:22px; font-weight:400;">Stage keyboard shortcuts</h2>
+        </div>
+        <button class="btn btn-ghost btn-xs" id="shortcutsCloseBtn" aria-label="Close shortcuts">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="shortcut-list">
+        <div class="shortcut-row"><span>Switch to Repository</span><span class="keycap">1</span></div>
+        <div class="shortcut-row"><span>Switch to Live API search</span><span class="keycap">2</span></div>
+        <div class="shortcut-row"><span>Switch to Scrape URLs</span><span class="keycap">3</span></div>
+        <div class="shortcut-row"><span>Switch to Access evaluation</span><span class="keycap">4</span></div>
+        <div class="shortcut-row"><span>Focus Repository search filter</span><span class="keycap">/</span></div>
+        <div class="shortcut-row"><span>Reset &amp; load clean demo data</span><span class="keycap">R</span></div>
+        <div class="shortcut-row"><span>Toggle this shortcuts guide</span><span class="keycap">?</span></div>
+        <div class="shortcut-row"><span>Close drawer or modal</span><span class="keycap">Esc</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/workspace.js?v=9" defer></script>
+</body>
+</html>

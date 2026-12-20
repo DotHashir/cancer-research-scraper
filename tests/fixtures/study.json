@@ -1,0 +1,12 @@
+{
+  "protocolSection": {
+    "identificationModule": {"nctId": "NCT02819518", "briefTitle": "Study of Pembrolizumab Plus Chemotherapy vs. Placebo Plus Chemotherapy for Previously Untreated Locally Recurrent Inoperable or Metastatic Triple Negative Breast Cancer (MK-3475-355/KEYNOTE-355)", "officialTitle": "A Randomized, Double-Blind, Phase III Study"},
+    "statusModule": {"overallStatus": "COMPLETED", "startDateStruct": {"date": "2016-07-25"}, "completionDateStruct": {"date": "2021-06-15"}},
+    "sponsorCollaboratorsModule": {"leadSponsor": {"name": "Merck Sharp & Dohme LLC"}},
+    "descriptionModule": {"briefSummary": "  The purpose of this study is to assess efficacy and safety.  "},
+    "conditionsModule": {"conditions": ["Triple Negative Breast Neoplasms"]},
+    "designModule": {"studyType": "INTERVENTIONAL", "phases": ["PHASE3"], "enrollmentInfo": {"count": 1372}},
+    "armsInterventionsModule": {"interventions": [{"type": "BIOLOGICAL", "name": "Pembrolizumab"}, {"type": "DRUG", "name": "Paclitaxel"}]},
+    "contactsLocationsModule": {"locations": [{"country": "United States"}, {"country": "Japan"}, {"country": "United States"}]}
+  }
+}

@@ -1,0 +1,73 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cancer-research-scraper"
+version = "1.0.0"
+description = "Smart Web Automation for Cancer Research Data Collection — layered HTTP, Playwright, and biomedical API pipeline."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Aisha Naeem" },
+    { name = "Aiza Azad" },
+    { name = "Shanzeh Ayub" },
+    { name = "Hashir Saleem" },
+]
+keywords = [
+    "cancer-research",
+    "clinical-trials",
+    "pubmed",
+    "chembl",
+    "openfda",
+    "web-scraping",
+    "playwright",
+    "streamlit",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Healthcare Industry",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+    "requests>=2.31",
+    "beautifulsoup4>=4.12",
+    "lxml>=5.0",
+    "playwright>=1.44",
+    "pandas>=2.0",
+]
+
+[project.optional-dependencies]
+dashboard = [
+    "streamlit>=1.50",
+    "altair>=5.0",
+]
+web = [
+    "starlette>=0.40",
+    "uvicorn>=0.30",
+]
+dev = [
+    "pytest>=8.0",
+    "responses>=0.25",
+]
+all = [
+    "cancer-research-scraper[dashboard,web,dev]",
+]
+
+[project.scripts]
+cancer-scraper = "cancer_scraper.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["cancer_scraper*", "dashboard*", "web*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

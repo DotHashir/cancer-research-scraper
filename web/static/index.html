@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Victreat Oncology · Ethical Web Automation for Cancer Research</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=8" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+</head>
+<body>
+
+  <!-- Quiet Editorial Navigation -->
+  <header class="site-nav">
+    <div class="container nav-bar">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18M6 8c3.5 1.8 8.5 1.8 12 0M6 16c3.5-1.8 8.5-1.8 12 0"/>
+          </svg>
+        </span>
+        <span>Victreat Oncology</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#flow">Extraction flow</a>
+        <a href="#cases">Case studies</a>
+        <a href="#ethics">Architecture</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="/workspace?tab=eval" class="nav-text-link">Evaluation</a>
+        <a href="/workspace" class="btn btn-primary btn-sm">
+          <span>Open workspace</span>
+          <svg class="icon icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 5l7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+    <div class="scroll-rail" id="scrollRail"></div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero" id="top">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="fig-tag hero-enter">Fig. 01 · Victreat Health Tech · BESE-16</div>
+          <h1 class="hero-headline hero-enter">
+            Structured oncology data, collected <span class="accent-word">ethically</span> at scale
+          </h1>
+          <p class="hero-sub hero-enter">
+            Built for oncology research teams who need reliable clinical data without brittle scrapers. Victreat pairs plain HTTP and headless Playwright with domain circuit breakers and automatic fail-over to ClinicalTrials.gov, PubMed, Europe PMC, ChEMBL, and OpenFDA.
+          </p>
+          <div class="hero-cta hero-enter">
+            <a href="/workspace" class="btn btn-accent">
+              <span>Launch research workspace</span>
+              <svg class="icon icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7"/>
+              </svg>
+            </a>
+            <a href="#flow" class="btn btn-secondary">Watch extraction flow</a>
+          </div>
+
+          <div class="hero-facts hero-enter">
+            <div>
+              <div class="hero-fact-val tabular" id="heroCountTrials">0</div>
+              <div class="hero-fact-label">Indexed clinical trials</div>
+            </div>
+            <div>
+              <div class="hero-fact-val tabular" id="heroCountPapers">0</div>
+              <div class="hero-fact-label">Peer-reviewed papers</div>
+            </div>
+            <div>
+              <div class="hero-fact-val tabular" id="heroCountDrugs">0</div>
+              <div class="hero-fact-label">Merged oncology drugs</div>
+            </div>
+            <div>
+              <div class="hero-fact-val tabular" id="heroApiRate" style="color:var(--accent);">—</div>
+              <div class="hero-fact-label">Official API reliability</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Crafted Visual Moment: Live Extraction Specimen -->
+        <div class="hero-specimen crosshair hero-enter" aria-label="Live pipeline specimen">
+          <div class="specimen-top">
+            <div class="specimen-title">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>Specimen · 3-tier access trace</span>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="heroScenarioSelect" class="select" style="height:32px; width:212px; font-size:12px;" aria-label="Select pipeline scenario"></select>
+              <button class="btn btn-primary btn-xs" id="btnReplayHero">Replay</button>
+            </div>
+          </div>
+
+          <div class="specimen-body">
+            <div class="specimen-url-bar">
+              <span class="specimen-url-text" id="specimenUrl">https://clinicaltrials.gov/study/NCT02819518</span>
+              <span class="status-tag ok" id="specimenStatusBadge">Ready</span>
+            </div>
+
+            <div class="specimen-tiers" id="specimenTiers">
+              <div class="tier-chip" data-tier="guard">
+                <div class="tier-chip-step">Gate 00</div>
+                <div class="tier-chip-name">Policy &amp; circuit</div>
+              </div>
+              <div class="tier-chip" data-tier="http">
+                <div class="tier-chip-step">Tier 01</div>
+                <div class="tier-chip-name">Plain HTTP</div>
+              </div>
+              <div class="tier-chip" data-tier="browser">
+                <div class="tier-chip-step">Tier 02</div>
+                <div class="tier-chip-name">Playwright</div>
+              </div>
+              <div class="tier-chip" data-tier="api">
+                <div class="tier-chip-step">Tier 03</div>
+                <div class="tier-chip-name">Official APIs</div>
+              </div>
+            </div>
+
+            <pre class="specimen-json" id="specimenOutput"><span class="tok-muted">// Select a scenario or press Replay to watch live tier resolution</span></pre>
+
+            <div class="specimen-foot">
+              <span id="specimenLogLine">Awaiting pipeline trace</span>
+              <span id="specimenLatency">0 ms</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Official Registry Index Strip -->
+  <div class="registry-band">
+    <div class="container registry-row">
+      <span class="fig-tag">Integrated registries</span>
+      <div class="registry-list">
+        <span class="registry-item">ClinicalTrials.gov API v2</span>
+        <span class="registry-item">PubMed E-utilities</span>
+        <span class="registry-item">Europe PMC</span>
+        <span class="registry-item">ChEMBL REST</span>
+        <span class="registry-item">OpenFDA Labels</span>
+        <span class="registry-item">Playwright Chromium</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pinned Scroll-Choreographed Extraction Flow -->
+  <section class="flow-section" id="flow">
+    <div class="flow-pinned" id="flowPinned">
+      <div class="container">
+        <div class="flow-layout">
+          <div>
+            <div class="fig-tag">Fig. 02 · Scroll-choreographed extraction</div>
+            <h2 class="section-title">From raw URL to normalized clinical record</h2>
+            <p style="margin-top:12px; font-size:15px; color:var(--ink-secondary); max-width:460px;">
+              Follow a single clinical trial URL through compliance checks, adaptive rendering, and structured API enrichment—turning fragile web pages into auditable oncology records.
+            </p>
+
+            <div class="flow-steps" id="flowSteps" role="tablist" aria-label="Pipeline stages">
+              <button class="flow-step is-current" data-stage="0" role="tab" aria-selected="true">
+                <span class="flow-step-num">01</span>
+                <div>
+                  <div class="flow-step-title">Policy gate &amp; domain circuit breaker</div>
+                  <div class="flow-step-desc">Checks robots.txt permission, enforces 2-second pacing per host, and skips domains resting in a 900-second cooldown.</div>
+                </div>
+                <span class="flow-step-latency">18 ms</span>
+              </button>
+
+              <button class="flow-step" data-stage="1" role="tab" aria-selected="false">
+                <span class="flow-step-num">02</span>
+                <div>
+                  <div class="flow-step-title">Tier 1 · Plain HTTP &amp; challenge detector</div>
+                  <div class="flow-step-desc">Starts with a lightweight HTTP fetch and inspects the response for anti-bot headers, CAPTCHAs, or empty JavaScript shells.</div>
+                </div>
+                <span class="flow-step-latency">260 ms</span>
+              </button>
+
+              <button class="flow-step" data-stage="2" role="tab" aria-selected="false">
+                <span class="flow-step-num">03</span>
+                <div>
+                  <div class="flow-step-title">Tier 2 · Headless Playwright rendering</div>
+                  <div class="flow-step-desc">Launches Chromium only when client-side rendering is required, capturing the full DOM and extracting NCT IDs, PMIDs, and drug mentions.</div>
+                </div>
+                <span class="flow-step-latency">1,870 ms</span>
+              </button>
+
+              <button class="flow-step" data-stage="3" role="tab" aria-selected="false">
+                <span class="flow-step-num">04</span>
+                <div>
+                  <div class="flow-step-title">Tier 3 · Official biomedical APIs</div>
+                  <div class="flow-step-desc">Resolves extracted identifiers against five public registries—or fails over directly to structured APIs whenever a website denies automated access.</div>
+                </div>
+                <span class="flow-step-latency">370 ms</span>
+              </button>
+
+              <button class="flow-step" data-stage="4" role="tab" aria-selected="false">
+                <span class="flow-step-num">05</span>
+                <div>
+                  <div class="flow-step-title">SQLite repository &amp; access audit</div>
+                  <div class="flow-step-desc">Upserts normalized trials, papers, and drugs into local storage while logging latency and status outcomes for empirical comparison.</div>
+                </div>
+                <span class="flow-step-latency">60 ms</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Morphing DOM-to-JSON Specimen Inspector -->
+          <div class="inspector-frame crosshair" aria-live="polite">
+            <div class="inspector-bar">
+              <div class="mono" style="font-size:12px; color:var(--specimen-ink);" id="inspectorFilename">gate_00_policy.log</div>
+              <span class="status-tag ok" id="inspectorPill">Allowed · Closed</span>
+            </div>
+            <div class="inspector-progress-track">
+              <div class="inspector-progress-fill" id="inspectorProgress"></div>
+            </div>
+            <div class="inspector-body">
+              <div class="inspector-stage-head">
+                <div class="inspector-stage-title" id="inspectorTitle">Policy &amp; rate-limit gate</div>
+                <span class="mono" style="font-size:12px; color:var(--specimen-muted);" id="inspectorStepTag">Stage 01 / 05</span>
+              </div>
+              <pre class="inspector-code" id="inspectorCode"></pre>
+              <div class="inspector-footer">
+                <span id="inspectorNote">Respects robots.txt by default</span>
+                <span id="inspectorMetric">18 ms elapsed</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Case Studies -->
+  <section class="section" id="cases">
+    <div class="container">
+      <div class="section-header reveal-block">
+        <div>
+          <div class="fig-tag">Fig. 03 · Access resolution scenarios</div>
+          <h2 class="section-title">How every web access case resolves</h2>
+        </div>
+        <p class="section-lead">
+          Four real routing paths captured by the engine—from sub-second static pages to ethical Cloudflare backoff. Open any case study to inspect its full latency trace or run the URL live.
+        </p>
+      </div>
+
+      <div class="case-grid" id="caseGrid"></div>
+    </div>
+  </section>
+
+  <!-- Ethical & Engineering Architecture -->
+  <section class="section section-alt" id="ethics">
+    <div class="container">
+      <div class="section-header reveal-block">
+        <div>
+          <div class="fig-tag">Fig. 04 · Compliance &amp; resilience</div>
+          <h2 class="section-title">Designed for honest biomedical data collection</h2>
+        </div>
+        <p class="section-lead">
+          Instead of spoofing fingerprints or bypassing CAPTCHAs, the system measures where ordinary headless rendering succeeds and pivots to official registries whenever a host says no.
+        </p>
+      </div>
+
+      <div class="principles-grid">
+        <article class="principle-card reveal-block">
+          <div class="fig-tag">01 · Classification</div>
+          <h3 class="principle-title">Eleven deterministic access states</h3>
+          <p class="principle-desc">
+            Every fetch is tagged with a precise outcome—ok, needs_javascript, cloudflare_challenge, rate_limited, or robots_disallowed—giving researchers clean empirical data on web accessibility.
+          </p>
+        </article>
+
+        <article class="principle-card reveal-block">
+          <div class="fig-tag">02 · Circuit breaker</div>
+          <h3 class="principle-title">Automatic 900-second host cooldown</h3>
+          <p class="principle-desc">
+            Once a domain blocks requests or fails repeatedly, its circuit opens for 15 minutes so batch runs skip it in 0 ms and retrieve equivalent structured records from official APIs instead.
+          </p>
+        </article>
+
+        <article class="principle-card reveal-block">
+          <div class="fig-tag">03 · Multi-source merge</div>
+          <h3 class="principle-title">Cross-registry fail-over and enrichment</h3>
+          <p class="principle-desc">
+            Literature queries fail over automatically from PubMed to Europe PMC, while ChEMBL pharmacology data merges with OpenFDA labels to surface approved indications and boxed warnings together.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing CTA -->
+  <section class="cta-band">
+    <div class="container">
+      <div class="cta-box crosshair reveal-block">
+        <div>
+          <div class="fig-tag">Ready to inspect live data</div>
+          <h2 class="cta-title" style="margin-top:8px;">Open the Victreat Research Workspace</h2>
+          <p class="cta-sub">
+            Query five public oncology registries live, run batch URLs through the three-tier pipeline, compare tier reliability, and export clean CSV or JSON datasets.
+          </p>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="/workspace" class="btn btn-accent">
+            <span>Open workspace</span>
+            <svg class="icon icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 5l7 7-7 7"/>
+            </svg>
+          </a>
+          <a href="/workspace?tab=scrape" class="btn btn-secondary">Run URL pipeline</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Colophon Footer -->
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <div>
+        <strong style="font-weight:600; color:var(--ink);">Smart Web Automation for Cancer Research</strong> · NSTP Partner: Victreat Health Tech
+      </div>
+      <div class="mono" style="font-size:12px; color:var(--ink-muted);">
+        Aisha Naeem · Aiza Azad · Shanzeh Ayub · Hashir Saleem · BESE-16 A&amp;B
+      </div>
+    </div>
+  </footer>
+
+  <!-- Case Study Dossier Slide-Over -->
+  <div class="drawer-backdrop" id="caseDrawer">
+    <div class="drawer-sheet" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-head">
+        <div>
+          <div class="fig-tag" id="drawerKicker">Case study</div>
+          <h3 class="drawer-title" id="drawerTitle"></h3>
+        </div>
+        <button class="btn btn-ghost btn-xs" id="drawerCloseBtn" aria-label="Close dossier">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </div>
+  </div>
+
+  <script src="/static/landing.js?v=8" defer></script>
+</body>
+</html>

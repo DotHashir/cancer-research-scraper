@@ -1,0 +1,43 @@
+{
+ "meta": {
+  "results": {
+   "total": 1
+  }
+ },
+ "results": [
+  {
+   "indications_and_usage": [
+    "1 INDICATIONS AND USAGE KEYTRUDA QLEX is a combination of pembrolizumab, a programmed death receptor-1 (PD-1)-blocking antibody, and berahyaluronidase alfa, an endoglycosidase, indicated: Melanoma for the treatment of adult patients with unresectable or metastatic melanoma. ( 1.1 ) for the adjuvant treatment of adult and pediatric patients 12 years and older with Stage IIB, IIC, or III melanoma following complete resection. ( 1.1 ) Non-Small Cell Lung Cancer (NSCLC) in combination with pemetrexed and platinum chemotherapy, as first-line treatment of adult patients with metastatic nonsquamous NSCLC, with no EGFR or ALK genomic tumor aberrations. ( 1.2 ) in combination with carboplatin and either paclitaxel or paclitaxel protein-bound, as first-line treatment of adult patients with metastati"
+   ],
+   "warnings_and_cautions": [
+    "5 WARNINGS AND PRECAUTIONS Immune-Mediated Adverse Reactions ( 5.1 ) Immune-mediated adverse reactions, which may be severe or fatal, can occur in any organ system or tissue, including the following: immune-mediated pneumonitis, immune-mediated colitis, immune-mediated hepatitis, immune-mediated endocrinopathies, immune-mediated nephritis with renal dysfunction, immune-mediated dermatologic adverse reactions, and solid organ transplant rejection. Monitor for early identification and management. Evaluate liver enzymes, creatinine, and thyroid function at baseline and periodically during treatment. Withhold or permanently discontinue based on severity and type of reaction. Hypersensitivity and Administration-Related Reactions: Interrupt injection and resume upon symptom resolution, or perman"
+   ],
+   "id": "199c024a-6b5f-44ad-839c-83de66a76d6b",
+   "openfda": {
+    "brand_name": [
+     "KEYTRUDA QLEX"
+    ],
+    "generic_name": [
+     "PEMBROLIZUMAB AND BERAHYALURONIDASE ALFA-PMPH"
+    ],
+    "manufacturer_name": [
+     "Merck Sharp & Dohme LLC"
+    ],
+    "route": [
+     "SUBCUTANEOUS"
+    ],
+    "pharm_class_epc": [
+     "Programmed Death Receptor-1 Blocking Antibody [EPC]",
+     "Endoglycosidase [EPC]"
+    ],
+    "substance_name": [
+     "PEMBROLIZUMAB",
+     "BERAHYALURONIDASE ALFA"
+    ],
+    "spl_set_id": [
+     "097d166f-b73b-41d3-9b37-7653cd2a0c41"
+    ]
+   }
+  }
+ ]
+}

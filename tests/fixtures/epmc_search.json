@@ -1,0 +1,263 @@
+{
+ "hitCount": 1,
+ "nextCursorMark": "*",
+ "resultList": {
+  "result": [
+   {
+    "id": "32101663",
+    "source": "MED",
+    "pmid": "32101663",
+    "doi": "10.1056/nejmoa1910549",
+    "title": "Pembrolizumab for Early Triple-Negative Breast Cancer.",
+    "authorString": "Schmid P, Cortes J, Pusztai L, McArthur H, K\u00fcmmel S, Bergh J, Denkert C, Park YH, Hui R, Harbeck N, Takahashi M, Foukakis T, Fasching PA, Cardoso F, Untch M, Jia L, Karantza V, Zhao J, Aktan G, Dent R, O'Shaughnessy J, KEYNOTE-522 Investigators.",
+    "authorList": {
+     "author": [
+      {
+       "fullName": "Schmid P",
+       "lastName": "Schmid",
+       "firstName": "Peter",
+       "initials": "P",
+       "authorAffiliationDetailsList": {
+        "authorAffiliation": [
+         {
+          "affiliation": "From Barts Cancer Institute, Queen Mary University of London, London (P.S.); International Oncology Bureau Institute of Oncology, Quir\u00f3n Group, Madrid, and Vall d'Hebron Institute of Oncology, Barcelona (J.C.) - both in Spain; Yale School of Medicine, Yale Cancer Center, New Haven, CT (L.P.); Cedars-Sinai Medical Center, Los Angeles (H.M.); Kliniken Essen-Mitte, Essen (S.K.), the Institute of Pathology, Philipps-University Marburg and University of Marburg, Marburg (C.D.), the Breast Center, Department of Obstetrics and Gynecology and Comprehensive Cancer Center Ludwig Maximilian University of Munich, University of Munich, Munich (N.H.), University Hospital Erlangen, Department of Gynecology and Obstetrics, Comprehensive Cancer Center Erlangen-European Metropolitan Region of Nuremberg, Erlangen (P.A.F.), and the Breast Cancer Center, Helios Klinikum Berlin-Buch, Berlin (M.U.) - all in Germany; the Department of Oncology-Pathology, Karolinska Institutet and Breast Cancer Center, Theme Cancer, Karolinska University Hospital, Solna, Sweden (J.B., T.F.); Samsung Medical Center, Sungkyunkwan University School of Medicine, Seoul, South Korea (Y.H.P.); Westmead Breast Cancer Institute, Westmead Hospital and the University of Sydney, Sydney (R.H.); Department of Breast Surgery, National Hospital Organization Hokkaido Cancer Center, Sapporo, Japan (M.T.); the Breast Unit, Champalimaud Clinical Center, Champalimaud Foundation, Lisbon, Portugal (F.C.); Merck, Kenilworth, NJ (L.J., V.K., J.Z., G.A.); the National Cancer Center Singapore, Duke-National University of Singapore Medical School, Singapore (R.D.); and Baylor University Medical Center, Texas Oncology and US Oncology, Dallas (J.O.)."
+         }
+        ]
+       }
+      },
+      {
+       "fullName": "Cortes J",
+       "lastName": "Cortes",
+       "firstName": "Javier",
+       "initials": "J",
+       "authorAffiliationDetailsList": {
+        "authorAffiliation": [
+         {
+          "affiliation": "From Barts Cancer Institute, Queen Mary University of London, London (P.S.); International Oncology Bureau Institute of Oncology, Quir\u00f3n Group, Madrid, and Vall d'Hebron Institute of Oncology, Barcelona (J.C.) - both in Spain; Yale School of Medicine, Yale Cancer Center, New Haven, CT (L.P.); Cedars-Sinai Medical Center, Los Angeles (H.M.); Kliniken Essen-Mitte, Essen (S.K.), the Institute of Pathology, Philipps-University Marburg and University of Marburg, Marburg (C.D.), the Breast Center, Department of Obstetrics and Gynecology and Comprehensive Cancer Center Ludwig Maximilian University of Munich, University of Munich, Munich (N.H.), University Hospital Erlangen, Department of Gynecology and Obstetrics, Comprehensive Cancer Center Erlangen-European Metropolitan Region of Nuremberg, Erlangen (P.A.F.), and the Breast Cancer Center, Helios Klinikum Berlin-Buch, Berlin (M.U.) - all in Germany; the Department of Oncology-Pathology, Karolinska Institutet and Breast Cancer Center, Theme Cancer, Karolinska University Hospital, Solna, Sweden (J.B., T.F.); Samsung Medical Center, Sungkyunkwan University School of Medicine, Seoul, South Korea (Y.H.P.); Westmead Breast Cancer Institute, Westmead Hospital and the University of Sydney, Sydney (R.H.); Department of Breast Surgery, National Hospital Organization Hokkaido Cancer Center, Sapporo, Japan (M.T.); the Breast Unit, Champalimaud Clinical Center, Champalimaud Foundation, Lisbon, Portugal (F.C.); Merck, Kenilworth, NJ (L.J., V.K., J.Z., G.A.); the National Cancer Center Singapore, Duke-National University of Singapore Medical School, Singapore (R.D.); and Baylor University Medical Center, Texas Oncology and US Oncology, Dallas (J.O.)."
+         }
+        ]
+       }
+      },
+      {
+       "fullName": "Pusztai L",
+       "lastName": "Pusztai",
+       "firstName": "Lajos",
+       "initials": "L",
+       "authorAffiliationDetailsList": {
+        "authorAffiliation": [
+         {
+          "affiliation": "From Barts Cancer Institute, Queen Mary University of London, London (P.S.); International Oncology Bureau Institute of Oncology, Quir\u00f3n Group, Madrid, and Vall d'Hebron Institute of Oncology, Barcelona (J.C.) - both in Spain; Yale School of Medicine, Yale Cancer Center, New Haven, CT (L.P.); Cedars-Sinai Medical Center, Los Angeles (H.M.); Kliniken Essen-Mitte, Essen (S.K.), the Institute of Pathology, Philipps-University Marburg and University of Marburg, Marburg (C.D.), the Breast Center, Department of Obstetrics and Gynecology and Comprehensive Cancer Center Ludwig Maximilian University of Munich, University of Munich, Munich (N.H.), University Hospital Erlangen, Department of Gynecology and Obstetrics, Comprehensive Cancer Center Erlangen-European Metropolitan Region of Nuremberg, Erlangen (P.A.F.), and the Breast Cancer Center, Helios Klinikum Berlin-Buch, Berlin (M.U.) - all in Germany; the Department of Oncology-Pathology, Karolinska Institutet and Breast Cancer Center, Theme Cancer, Karolinska University Hospital, Solna, Sweden (J.B., T.F.); Samsung Medical Center, Sungkyunkwan University School of Medicine, Seoul, South Korea (Y.H.P.); Westmead Breast Cancer Institute, Westmead Hospital and the University of Sydney, Sydney (R.H.); Department of Breast Surgery, National Hospital Organization Hokkaido Cancer Center, Sapporo, Japan (M.T.); the Breast Unit, Champalimaud Clinical Center, Champalimaud Foundation, Lisbon, Portugal (F.C.); Merck, Kenilworth, NJ (L.J., V.K., J.Z., G.A.); the National Cancer Center Singapore, Duke-National University of Singapore Medical School, Singapore (R.D.); and Baylor University Medical Center, Texas Oncology and US Oncology, Dallas (J.O.)."
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "journalInfo": {
+     "issue": "9",
+     "volume": "382",
+     "journalIssueId": 2906014,
+     "dateOfPublication": "2020 Feb",
+     "monthOfPublication": 2,
+     "yearOfPublication": 2020,
+     "journal": {
+      "medlineAbbreviation": "N Engl J Med",
+      "title": "The New England journal of medicine",
+      "essn": "1533-4406",
+      "issn": "0028-4793",
+      "nlmid": "0255562",
+      "isoabbreviation": "N Engl J Med"
+     },
+     "printPublicationDate": "2020-02-01"
+    },
+    "pubYear": "2020",
+    "abstractText": "<h4>Background</h4>Previous trials showed promising antitumor activity and an acceptable safety profile associated with pembrolizumab in patients with early triple-negative breast cancer. Whether the addition of pembrolizumab to neoadjuvant chemotherapy would significantly increase the percentage of patients with early triple-negative breast cancer who have a pathological complete response (defined as no invasive cancer in the breast and negative nodes) at definitive surgery is unclear.<h4>Methods</h4>In this phase 3 trial, we randomly assigned (in a 2:1 ratio) patients with previously untreat",
+    "pubTypeList": {
+     "pubType": [
+      "Clinical Trial, Phase III",
+      "Research Support, Non-U.S. Gov't",
+      "Multicenter Study",
+      "Randomized Controlled Trial",
+      "Journal Article"
+     ]
+    },
+    "meshHeadingList": {
+     "meshHeading": [
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Humans"
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Paclitaxel",
+       "meshQualifierList": {
+        "meshQualifier": [
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "AD",
+          "qualifierName": "administration & dosage"
+         }
+        ]
+       }
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Cyclophosphamide",
+       "meshQualifierList": {
+        "meshQualifier": [
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "AD",
+          "qualifierName": "administration & dosage"
+         }
+        ]
+       }
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Carboplatin",
+       "meshQualifierList": {
+        "meshQualifier": [
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "AD",
+          "qualifierName": "administration & dosage"
+         }
+        ]
+       }
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Doxorubicin",
+       "meshQualifierList": {
+        "meshQualifier": [
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "AD",
+          "qualifierName": "administration & dosage"
+         }
+        ]
+       }
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Epirubicin",
+       "meshQualifierList": {
+        "meshQualifier": [
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "AD",
+          "qualifierName": "administration & dosage"
+         }
+        ]
+       }
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Antineoplastic Combined Chemotherapy Protocols",
+       "meshQualifierList": {
+        "meshQualifier": [
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "AD",
+          "qualifierName": "administration & dosage"
+         },
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "AE",
+          "qualifierName": "adverse effects"
+         },
+         {
+          "majorTopic_YN": "Y",
+          "abbreviation": "TU",
+          "qualifierName": "therapeutic use"
+         }
+        ]
+       }
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Neoplasm Staging"
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Neoadjuvant Therapy"
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Adult"
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Aged"
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Aged, 80 and over"
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Middle Aged"
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Female"
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Intention to Treat Analysis"
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Kaplan-Meier Estimate"
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Antibodies, Monoclonal, Humanized",
+       "meshQualifierList": {
+        "meshQualifier": [
+         {
+          "majorTopic_YN": "Y",
+          "abbreviation": "AD",
+          "qualifierName": "administration & dosage"
+         },
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "AE",
+          "qualifierName": "adverse effects"
+         }
+        ]
+       }
+      },
+      {
+       "majorTopic_YN": "N",
+       "descriptorName": "Triple Negative Breast Neoplasms",
+       "meshQualifierList": {
+        "meshQualifier": [
+         {
+          "majorTopic_YN": "Y",
+          "abbreviation": "DT",
+          "qualifierName": "drug therapy"
+         },
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "MO",
+          "qualifierName": "mortality"
+         },
+         {
+          "majorTopic_YN": "N",
+          "abbreviation": "PA",
+          "qualifierName": "pathology"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "isOpenAccess": "N",
+    "citedByCount": 2716,
+    "firstPublicationDate": "2020-02-01"
+   }
+  ]
+ }
+}

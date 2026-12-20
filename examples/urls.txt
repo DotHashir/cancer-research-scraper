@@ -1,0 +1,7 @@
+# Example URL list for:  python -m cancer_scraper scrape-file examples/urls.txt
+# Lines starting with '#' are ignored.
+https://www.cancer.gov/about-cancer/treatment/clinical-trials/what-are-trials
+https://clinicaltrials.gov/study/NCT02819518
+https://en.wikipedia.org/wiki/Pembrolizumab
+# A URL that does not exist -> demonstrates the alternative-source fallback
+https://www.example.org/research/KEYNOTE-355
