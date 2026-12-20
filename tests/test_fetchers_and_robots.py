@@ -22,7 +22,7 @@ def test_robots_respects_rules_and_caches_per_host():
     responses.add(
         responses.GET,
         "https://example.org/robots.txt",
-        body="User-agent: *\nDisallow: /private/\nAllow: /private/open\n",
+        body="User-agent: *\nAllow: /private/open\nDisallow: /private/\n",
         status=200,
     )
     rc = RobotsChecker("CancerResearchCollector/1.0")
