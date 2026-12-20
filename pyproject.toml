@@ -23,7 +23,7 @@ keywords = [
     "openfda",
     "web-scraping",
     "playwright",
-    "streamlit",
+    "starlette",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -46,10 +46,6 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dashboard = [
-    "streamlit>=1.50",
-    "altair>=5.0",
-]
 web = [
     "starlette>=0.40",
     "uvicorn>=0.30",
@@ -59,14 +55,14 @@ dev = [
     "responses>=0.25",
 ]
 all = [
-    "cancer-research-scraper[dashboard,web,dev]",
+    "cancer-research-scraper[web,dev]",
 ]
 
 [project.scripts]
 cancer-scraper = "cancer_scraper.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["cancer_scraper*", "dashboard*", "web*"]
+include = ["cancer_scraper*", "web*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

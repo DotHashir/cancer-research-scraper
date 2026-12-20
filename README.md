@@ -41,7 +41,6 @@ Every access attempt is **classified** (`ok`, `needs_javascript`, `cloudflare_ch
 │   ├── pipeline.py             # Multi-tier orchestration pipeline
 │   ├── robots.py               # robots.txt compliance & caching
 │   └── storage.py              # SQLite persistence, schema migration & CSV/JSON export
-├── dashboard/                  # Streamlit interactive analytics dashboard
 ├── web/                        # Standalone Starlette + Uvicorn web application & static frontend
 ├── tests/                      # 96 offline unit, integration, CLI & UI smoke tests + fixtures
 ├── docs/                       # SRS, Design/UML diagrams, Test Plan & academic deliverables
@@ -110,25 +109,17 @@ python -m cancer_scraper export trials --format csv      # tables: trials, paper
 python -m cancer_scraper export drugs --format json
 ```
 
-### 2. Standalone Web Application (Starlette + Uvicorn)
+### 2. Web Application (Starlette + Uvicorn)
 
 ```bash
 python -m web.server
 ```
 
-Opens at `http://127.0.0.1:8080` with a landing overview and interactive research workspace for live search, URL scraping, dataset exploration, and export.
-
-### 3. Streamlit Analytics Dashboard
-
-```bash
-streamlit run dashboard/app.py
-```
-
-Four interactive tabs:
-1. **Search** — query ClinicalTrials.gov, PubMed/Europe PMC (with expandable abstracts), and ChEMBL/OpenFDA (with expandable FDA label indications & boxed warnings).
-2. **Scrape URLs** — run batches of URLs through the pipeline with a live event trace and extracted entity tables.
-3. **Stored Data** — filter trials, papers, drugs, and scraped pages; view distributions; download CSV or JSON.
-4. **Access Evaluation** — compare HTTP vs. Browser vs. API success rates, latency, and per-domain outcomes, and download the raw access log (CSV/JSON).
+Opens at `http://127.0.0.1:8080` with a landing overview and interactive research workspace:
+- **Search** — query ClinicalTrials.gov, PubMed/Europe PMC, and ChEMBL/OpenFDA.
+- **Scrape URLs** — run batches of URLs through the multi-tier pipeline with a live event trace and extracted entity results.
+- **Stored Data** — filter trials, papers, drugs, and scraped pages; explore cross-linked records; download CSV or JSON.
+- **Access Evaluation** — inspect HTTP vs. Browser vs. API success rates, latency, and per-domain outcomes.
 
 ---
 
@@ -138,7 +129,7 @@ Four interactive tabs:
 python -m pytest -v
 ```
 
-**96 automated offline unit, integration, CLI & UI smoke tests** (`pytest` + `responses` + `streamlit.testing.v1.AppTest` + fake fetchers/sources) verify anti-bot/Cloudflare classification, `robots.txt` compliance & caching, HTTP/Browser fetcher behaviour (including post-wait Cloudflare re-checks), `ApiClient` backoff & `Retry-After` parsing, circuit-breaker cooldowns & recovery, HTML & entity extraction, PubMed/Europe PMC/ChEMBL/OpenFDA/ClinicalTrials.gov parsing, multi-source fail-over and drug merging, SQLite schema migration, CSV/JSON export, CLI validation, every pipeline branch, and all four dashboard tabs.
+**96 automated offline unit, integration, CLI & web smoke tests** (`pytest` + `responses` + Starlette ASGI harness + fake fetchers/sources) verify anti-bot/Cloudflare classification, `robots.txt` compliance & caching, HTTP/Browser fetcher behaviour (including post-wait Cloudflare re-checks), `ApiClient` backoff & `Retry-After` parsing, circuit-breaker cooldowns & recovery, HTML & entity extraction, PubMed/Europe PMC/ChEMBL/OpenFDA/ClinicalTrials.gov parsing, multi-source fail-over and drug merging, SQLite schema migration, CSV/JSON export, CLI validation, every pipeline branch, and the Starlette web frontend & REST API endpoints.
 
 ---
 

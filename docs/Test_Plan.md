@@ -11,7 +11,7 @@ Verify that every functional requirement (`FR-01` – `FR-18`) and non-functiona
 1. Accurate classification of HTTP and browser responses (Cloudflare challenges, CAPTCHAs, HTTP 429 rate limits, JS-rendered shells, and blocks), including post-wait browser re-checks.
 2. Strict politeness (`robots.txt`, minimum per-domain delay) and per-domain circuit-breaker cooldowns (with automatic recovery on Tier-2 browser success and no false penalties on pre-flight skips).
 3. Multi-source retrieval, fail-over (`PubMed` → `Europe PMC`), and record merging (`ChEMBL` + `OpenFDA`) across Clinical Trials, Research Papers, and Cancer Drugs.
-4. Lossless SQLite persistence, parameterized queries, automatic schema migration, CSV/JSON export, CLI validation, and Streamlit dashboard stability.
+4. Lossless SQLite persistence, parameterized queries, automatic schema migration, CSV/JSON export, CLI validation, and Starlette web application stability.
 
 ## 2. Testing Levels & Tools
 
@@ -19,7 +19,7 @@ Verify that every functional requirement (`FR-01` – `FR-18`) and non-functiona
 |---|---|---|
 | **Unit Testing** | Classifiers, `robots.txt` checker, HTTP/Browser fetchers, `ApiClient`, parsers, circuit breaker, entity extractors, storage | `pytest`, `responses` HTTP mocking, lightweight browser doubles, trimmed real API fixtures (`tests/fixtures/`) |
 | **Integration Testing** | Full `AccessPipeline` orchestration across HTTP, Browser, and multi-type APIs | `pytest` with injected `FakeFetcher` & `FakeSource` doubles (100% offline & deterministic) |
-| **CLI & UI Smoke Testing** | Argument parsing, list/stats/export/scrape-file commands, and headless execution of all 4 Streamlit tabs | `cancer_scraper.cli.main` + `streamlit.testing.v1.AppTest` |
+| **CLI & UI Smoke Testing** | Argument parsing, list/stats/export/scrape-file commands, and ASGI execution of web frontend & REST API endpoints | `cancer_scraper.cli.main` + Starlette ASGI test harness |
 | **System / Live Testing** | End-to-end CLI runs against live websites and all 5 public APIs | `cancer_scraper` CLI + SQLite inspection |
 
 ---
@@ -36,7 +36,7 @@ Verify that every functional requirement (`FR-01` – `FR-18`) and non-functiona
 | `tests/test_storage.py` | 9 | FR-16, FR-17, FR-18, NFR-07, NFR-08, NFR-10 | Trials/Papers/Drugs/Pages SQLite CRUD, idempotent `INSERT OR REPLACE` deduplication, per-method success/challenge rate aggregation (`access_stats`), CSV & JSON export validation, header-preserving empty CSV export, input validation, automatic `ALTER TABLE` schema migration |
 | `tests/test_pipeline.py` | 12 | FR-01 – FR-09, FR-11, FR-12, FR-13, NFR-05 | Tier-1 HTTP success + NCT enrichment, URL NCT priority over page links, Tier-2 Playwright fallback on JS shell, at-most-one browser load on timeout (`FR-03`), circuit recovery on browser success, Cloudflare challenge single browser check + API fallback + domain cooldown skip, 429 non-escalation, single transient HTTP retry, `robots.txt` disallow handling, graceful API error logging |
 | `tests/test_pipeline_multitype.py` | 6 | FR-11, FR-12, FR-14, FR-15, NFR-06 | Automatic fail-over from PubMed failure to Europe PMC, ChEMBL + OpenFDA drug merging by normalized INN, simultaneous enrichment of NCT + PMID + drug names from one article, multi-type fallback on blocked URLs, `--types` filtering, invalid data-type rejection |
-| `tests/test_cli_and_dashboard.py` | 4 | FR-17, FR-18, NFR-05, NFR-09, NFR-10 | CLI `stats`, `list` (`trials`, `papers`, `drugs`, `pages`), `export`, `scrape-file` missing/empty file handling, `--limit`/`--types` validation, non-mutating `Settings` isolation; headless Streamlit `AppTest` smoke test covering sidebar metrics, Stored Data dataset switching, Access Evaluation metrics/pivot, and empty-URL warning |
+| `tests/test_cli_and_dashboard.py` | 4 | FR-17, FR-18, NFR-05, NFR-09, NFR-10 | CLI `stats`, `list` (`trials`, `papers`, `drugs`, `pages`), `export`, `scrape-file` missing/empty file handling, `--limit`/`--types` validation, non-mutating `Settings` isolation; Starlette web app ASGI smoke test covering `/`, `/workspace`, `/api/summary`, `/api/records/*`, `/api/export/*`, and empty-URL validation |
 | **Total** | **96** | **FR-01–FR-18, NFR-01–NFR-10** | **100% passing offline suite** |
 
 ---
@@ -78,7 +78,7 @@ Verify that every functional requirement (`FR-01` – `FR-18`) and non-functiona
 | **NFR-06** | Availability (PubMed fail-over) | Automatic fallback to Europe PMC; `test_pipeline_multitype.py` | Verified |
 | **NFR-07** | Data Integrity (no duplicates) | Primary keys + `INSERT OR REPLACE`; `test_storage.py` | Verified |
 | **NFR-08** | Security (parameterized SQL & env keys) | `?` placeholders (incl. `LIMIT ?`), `os.environ` API keys; `storage.py`, `test_storage.py` | Verified |
-| **NFR-09** | Usability (CLI + Dashboard) | `--help` on all subcommands + 4-tab Streamlit UI; `test_cli_and_dashboard.py` | Verified |
+| **NFR-09** | Usability (CLI + Web App) | `--help` on all subcommands + Starlette web UI (`web/server.py`); `test_cli_and_dashboard.py` | Verified |
 | **NFR-10** | Portability (Python 3.10+, UTF-8) | Cross-platform `pathlib`, explicit `encoding="utf-8"` I/O; `test_storage.py`, `test_cli_and_dashboard.py` | Verified |
 
 ---

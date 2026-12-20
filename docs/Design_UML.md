@@ -38,7 +38,7 @@ flowchart LR
 flowchart TD
     subgraph Presentation["Presentation Layer"]
         CLI["CLI (cancer_scraper/cli.py)"]
-        UI["Streamlit Dashboard (dashboard/app.py)"]
+        UI["Starlette Web App (web/server.py)"]
     end
     subgraph Application["Application Layer"]
         P["AccessPipeline Orchestrator (pipeline.py)"]

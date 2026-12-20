@@ -31,7 +31,7 @@ from cancer_scraper.failure_tracker import domain_of
 from cancer_scraper.models import DATA_TYPES
 from cancer_scraper.pipeline import AccessPipeline
 from cancer_scraper.storage import Storage
-from dashboard.demo_data import PIPELINE_SCENARIOS, load_presentation_dataset
+from web.demo_data import PIPELINE_SCENARIOS, load_presentation_dataset
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 NO_CACHE_HEADERS = {"Cache-Control": "no-store, max-age=0"}

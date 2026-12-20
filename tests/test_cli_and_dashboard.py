@@ -1,4 +1,4 @@
-"""Offline tests for the CLI and headless Streamlit dashboard smoke tests."""
+"""Offline tests for the CLI and Starlette web application smoke tests."""
 
 from pathlib import Path
 
@@ -87,39 +87,85 @@ def test_cli_validation_and_non_mutating_settings(tmp_path, monkeypatch):
         p.close()
 
 
-def test_streamlit_dashboard_smoke(tmp_path, monkeypatch):
-    from streamlit.testing.v1 import AppTest
+def _asgi_request(app, method: str, path: str, query: str = "", body: bytes = b""):
+    """Invoke a Starlette ASGI app directly without requiring httpx."""
+    import asyncio
 
-    db = tmp_path / "dash.db"
+    async def _run():
+        status_code = 0
+        headers: list[tuple[bytes, bytes]] = []
+        chunks: list[bytes] = []
+        sent = False
+        done = asyncio.Event()
+
+        async def receive():
+            nonlocal sent
+            if not sent:
+                sent = True
+                return {"type": "http.request", "body": body, "more_body": False}
+            await done.wait()
+            return {"type": "http.disconnect"}
+
+        async def send(message):
+            nonlocal status_code, headers
+            if message["type"] == "http.response.start":
+                status_code = message["status"]
+                headers = message.get("headers", [])
+            elif message["type"] == "http.response.body":
+                chunks.append(message.get("body", b""))
+                if not message.get("more_body", False):
+                    done.set()
+
+        scope = {
+            "type": "http",
+            "asgi": {"version": "3.0"},
+            "http_version": "1.1",
+            "method": method,
+            "scheme": "http",
+            "path": path,
+            "raw_path": path.encode("ascii"),
+            "query_string": query.encode("ascii"),
+            "headers": [(b"content-type", b"application/json")] if body else [],
+            "server": ("testserver", 80),
+            "client": ("127.0.0.1", 12345),
+        }
+        await app(scope, receive, send)
+        return status_code, dict(headers), b"".join(chunks)
+
+    return asyncio.run(_run())
+
+
+def test_web_app_smoke(tmp_path, monkeypatch):
+    import json
+    from web import server
+
+    db = tmp_path / "web.db"
     _seed_db(db)
-    monkeypatch.setenv("CRS_DB_PATH", str(db))
+    monkeypatch.setattr(server, "settings", Settings(db_path=db, export_dir=tmp_path / "exp"))
 
-    import cancer_scraper.config as config_mod
-    monkeypatch.setattr(config_mod.settings, "db_path", db)
+    # Landing and workspace HTML pages serve cleanly
+    for route in ("/", "/workspace"):
+        status, _, body = _asgi_request(server.app, "GET", route)
+        assert status == 200 and b"<html" in body.lower()
 
-    import streamlit as st
-    st.cache_resource.clear()
+    # Summary endpoint returns seeded counts and access stats
+    status, _, body = _asgi_request(server.app, "GET", "/api/summary")
+    assert status == 200
+    summary = json.loads(body)
+    assert summary["counts"] == {"trials": 1, "papers": 1, "drugs": 1, "pages": 1, "access_log": 4}
+    assert sum(row["attempts"] for row in summary["stats"]) == 4
 
-    app_path = Path(__file__).resolve().parent.parent / "dashboard" / "app.py"
-    at = AppTest.from_file(str(app_path), default_timeout=20)
-    at.run()
-    assert not at.exception
-    metrics = {m.label: m.value for m in at.metric}
-    assert metrics["Clinical trials"] == "1"
-    assert metrics["Research papers"] == "1"
-    assert metrics["Cancer drugs"] == "1"
-    assert metrics["Pages scraped"] == "1"
-    assert metrics["Access attempts"] == "4"
+    # Dataset endpoints return seeded records for every data type
+    for dtype, expected in (("trials", "NCT02819518"), ("papers", "PMID:32101663"), ("drugs", "OSIMERTINIB")):
+        status, _, body = _asgi_request(server.app, "GET", f"/api/records/{dtype}")
+        assert status == 200
+        payload = json.loads(body)
+        assert payload["count"] == 1 and expected in body.decode("utf-8")
 
-    # Switch dataset views in Stored Data tab
-    for view in ("papers", "drugs", "trials"):
-        at.radio(key="data_type_view").set_value(view).run()
-        assert not at.exception
+    # Export endpoint returns CSV with header and data
+    status, _, body = _asgi_request(server.app, "GET", "/api/export/drugs", query="format=csv")
+    assert status == 200 and "OSIMERTINIB" in body.decode("utf-8")
 
-    # Clicking "Run pipeline" with empty URL box shows a friendly warning
-    run_btn = next(b for b in at.button if b.label == "Run pipeline")
-    run_btn.click().run()
-    assert not at.exception
-    assert any("at least one URL" in w.value for w in at.warning)
-
-    st.cache_resource.clear()
+    # Empty URL list returns a friendly 400 error
+    status, _, body = _asgi_request(server.app, "POST", "/api/scrape", body=b'{"urls": ""}')
+    assert status == 400 and "at least one URL" in json.loads(body)["error"]
