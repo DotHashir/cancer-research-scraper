@@ -16,8 +16,9 @@ PMID_RE = re.compile(r"(?:pubmed\.ncbi\.nlm\.nih\.gov/|ncbi\.nlm\.nih\.gov/pubme
 DOI_RE = re.compile(r"\b10\.\d{4,9}/[^\s\"'<>()\[\]{}]+", re.IGNORECASE)
 # Oncology drug name stems (INN suffixes): -mab antibodies, -nib kinase inhibitors, platins, taxanes, ...
 DRUG_RE = re.compile(
-    r"\b[a-z]{3,}(?:mab|tinib|rafenib|ciclib|parib|lisib|zomib|platin|taxel|rubicin|citabine|"
-    r"fosfamide|tecan|lutamide|strozole|trozole|xifene|mustine|trexate|relix|degib)\b",
+    r"\b[a-z]{3,}(?:mab|tinib|rafenib|ciclib|parib|lisib|rasib|clax|zomib|platin|taxel|rubicin|"
+    r"citabine|citidine|domide|uracil|fosfamide|tecan|lutamide|strozole|trozole|xifene|xifen|"
+    r"mustine|trexate|relix|degib)\b",
     re.IGNORECASE,
 )
 
