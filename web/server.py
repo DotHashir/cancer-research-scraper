@@ -6,10 +6,12 @@ Run with:
 
 from __future__ import annotations
 
+import argparse
 from dataclasses import replace
 import csv
 import io
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -30,7 +32,7 @@ from cancer_scraper.config import settings
 from cancer_scraper.failure_tracker import domain_of
 from cancer_scraper.models import DATA_TYPES
 from cancer_scraper.pipeline import AccessPipeline
-from cancer_scraper.storage import Storage
+from cancer_scraper.storage import ACCESS_LOG_COLUMNS, TABLES, Storage
 from web.demo_data import PIPELINE_SCENARIOS, load_presentation_dataset
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -43,6 +45,40 @@ def _storage() -> Storage:
 
 def _json(data: Any, status_code: int = 200) -> JSONResponse:
     return JSONResponse(data, status_code=status_code, headers=NO_CACHE_HEADERS)
+
+
+async def _read_json_object(request: Request) -> tuple[dict[str, Any] | None, JSONResponse | None]:
+    try:
+        body = await request.json()
+    except (json.JSONDecodeError, ValueError):
+        return None, _json({"error": "Invalid JSON request body."}, status_code=400)
+    if not isinstance(body, dict):
+        return None, _json({"error": "JSON request body must be an object."}, status_code=400)
+    return body, None
+
+
+def _parse_int(
+    raw: Any,
+    default: int,
+    *,
+    field: str,
+    min_value: int | None = None,
+    max_value: int | None = None,
+) -> int:
+    if raw is None or raw == "":
+        val = default
+    elif isinstance(raw, bool):
+        raise ValueError(f"Invalid integer for '{field}'.")
+    else:
+        try:
+            val = int(raw)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Invalid integer for '{field}': {raw!r}.") from exc
+    if min_value is not None and val < min_value:
+        val = min_value
+    if max_value is not None and val > max_value:
+        val = max_value
+    return val
 
 
 def _enrich_page(p: dict[str, Any]) -> dict[str, Any]:
@@ -84,7 +120,9 @@ async def api_export(request: Request):
     fmt = request.query_params.get("format", "json").lower()
     allowed = {"trials", "papers", "drugs", "pages", "access_log"}
     if table not in allowed:
-        return JSONResponse({"error": f"Unknown export table: {table}"}, status_code=400)
+        return _json({"error": f"Unknown export table: {table}"}, status_code=400)
+    if fmt not in ("csv", "json"):
+        return _json({"error": f"Unsupported export format: {fmt}. Use 'csv' or 'json'."}, status_code=400)
     with _storage() as s:
         if table in DATA_TYPES:
             rows = s.get_records(table)
@@ -95,16 +133,19 @@ async def api_export(request: Request):
 
     if fmt == "csv":
         buf = io.StringIO()
-        if rows:
-            fieldnames = list(rows[0].keys())
-            writer = csv.DictWriter(buf, fieldnames=fieldnames)
-            writer.writeheader()
-            for r in rows:
-                flat = {
-                    k: ("; ".join(map(str, v)) if isinstance(v, list) else v)
-                    for k, v in r.items()
-                }
-                writer.writerow(flat)
+        fieldnames = (
+            list(rows[0].keys())
+            if rows
+            else (list(ACCESS_LOG_COLUMNS) if table == "access_log" else [c for c, _ in TABLES[table].columns])
+        )
+        writer = csv.DictWriter(buf, fieldnames=fieldnames)
+        writer.writeheader()
+        for r in rows:
+            flat = {
+                k: ("; ".join(map(str, v)) if isinstance(v, list) else v)
+                for k, v in r.items()
+            }
+            writer.writerow(flat)
         return Response(
             content=buf.getvalue(),
             media_type="text/csv; charset=utf-8",
@@ -288,7 +329,10 @@ async def api_related(request: Request):
 
 
 async def api_logs(request: Request):
-    limit = int(request.query_params.get("limit", "200"))
+    try:
+        limit = _parse_int(request.query_params.get("limit"), 200, field="limit", min_value=1, max_value=2000)
+    except ValueError as exc:
+        return _json({"error": str(exc)}, status_code=400)
     with _storage() as s:
         logs = s.get_access_log(limit)
         stats = s.access_stats()
@@ -303,31 +347,41 @@ async def api_load_demo(request: Request):
 
 
 async def api_search(request: Request):
-    body = await request.json()
+    body, err = await _read_json_object(request)
+    if err is not None:
+        return err
+    assert body is not None
+
     dtype = body.get("type", "trials")
     if dtype not in DATA_TYPES:
-        return JSONResponse({"error": "Invalid data type"}, status_code=400)
-    query = body.get("query", "")
-    condition = body.get("condition", "")
-    limit = max(1, min(100, int(body.get("limit", 15))))
+        return _json({"error": "Invalid data type"}, status_code=400)
+    query = str(body.get("query", "") or "")
+    condition = str(body.get("condition", "") or "")
+    try:
+        limit = _parse_int(body.get("limit"), 15, field="limit", min_value=1, max_value=100)
+        filters: dict[str, Any] = {}
+        if dtype == "trials":
+            if body.get("status"):
+                filters["status"] = str(body["status"])
+        elif dtype == "papers":
+            if body.get("open_access"):
+                filters["open_access"] = True
+            if body.get("year_from") not in (None, ""):
+                filters["year_from"] = _parse_int(body["year_from"], 0, field="year_from", min_value=1900, max_value=2100)
+            if body.get("year_to") not in (None, ""):
+                filters["year_to"] = _parse_int(body["year_to"], 0, field="year_to", min_value=1900, max_value=2100)
+            if "year_from" in filters and "year_to" in filters and filters["year_from"] > filters["year_to"]:
+                return _json({"error": "'year_from' cannot be greater than 'year_to'."}, status_code=400)
+        elif dtype == "drugs":
+            filters["approved_only"] = bool(body.get("approved_only", True))
+    except ValueError as exc:
+        return _json({"error": str(exc)}, status_code=400)
+
     enable_browser = bool(body.get("enable_browser", settings.enable_browser))
     respect_robots = bool(body.get("respect_robots", settings.respect_robots_txt))
 
     events: list[str] = []
     cfg = replace(settings, enable_browser=enable_browser, respect_robots_txt=respect_robots)
-    filters: dict[str, Any] = {}
-    if dtype == "trials":
-        if body.get("status"):
-            filters["status"] = body["status"]
-    elif dtype == "papers":
-        if body.get("open_access"):
-            filters["open_access"] = True
-        if body.get("year_from"):
-            filters["year_from"] = int(body["year_from"])
-        if body.get("year_to"):
-            filters["year_to"] = int(body["year_to"])
-    elif dtype == "drugs":
-        filters["approved_only"] = bool(body.get("approved_only", True))
 
     def _run_search() -> dict[str, Any]:
         with _storage() as s:
@@ -347,29 +401,46 @@ async def api_search(request: Request):
     return _json(await run_in_threadpool(_run_search))
 
 
+MAX_BATCH_URLS = 10
+
+
 async def api_scrape(request: Request):
-    body = await request.json()
+    body, err = await _read_json_object(request)
+    if err is not None:
+        return err
+    assert body is not None
+
     raw_urls = body.get("urls", [])
     if isinstance(raw_urls, str):
         urls = [u.strip() for u in raw_urls.splitlines() if u.strip() and not u.strip().startswith("#")]
-    else:
+    elif isinstance(raw_urls, list):
         urls = [str(u).strip() for u in raw_urls if str(u).strip()]
+    else:
+        return _json({"error": "'urls' must be a newline-separated string or a list of URLs."}, status_code=400)
     if not urls:
-        return JSONResponse({"error": "Please enter at least one URL."}, status_code=400)
+        return _json({"error": "Please enter at least one URL."}, status_code=400)
 
-    condition = body.get("condition", "cancer")
-    types = [t for t in body.get("types", list(DATA_TYPES)) if t in DATA_TYPES] or list(DATA_TYPES)
+    truncated = len(urls) > MAX_BATCH_URLS
+    batch_urls = urls[:MAX_BATCH_URLS]
+    warning = f"Batch limit is {MAX_BATCH_URLS} URLs; processed the first {MAX_BATCH_URLS} of {len(urls)}." if truncated else None
+
+    condition = str(body.get("condition", "cancer") or "cancer")
+    raw_types = body.get("types", list(DATA_TYPES))
+    types = [t for t in raw_types if t in DATA_TYPES] if isinstance(raw_types, list) else list(DATA_TYPES)
+    types = types or list(DATA_TYPES)
     enable_browser = bool(body.get("enable_browser", settings.enable_browser))
     respect_robots = bool(body.get("respect_robots", settings.respect_robots_txt))
 
     events: list[str] = []
+    if warning:
+        events.append(warning)
     results: list[dict[str, Any]] = []
     cfg = replace(settings, enable_browser=enable_browser, respect_robots_txt=respect_robots)
 
     def _run_scrape() -> dict[str, Any]:
         with _storage() as s:
             with AccessPipeline(cfg, storage=s, on_event=events.append) as p:
-                for u in urls[:10]:
+                for u in batch_urls:
                     res = p.collect_url(u, condition=condition, data_types=types)
                     results.append({
                         "url": u,
@@ -394,7 +465,16 @@ async def api_scrape(request: Request):
                     })
             counts = s.counts()
             stats = s.access_stats()
-        return {"results": results, "events": events, "counts": counts, "stats": stats}
+        payload: dict[str, Any] = {
+            "results": results,
+            "events": events,
+            "counts": counts,
+            "stats": stats,
+            "truncated": truncated,
+        }
+        if warning:
+            payload["warning"] = warning
+        return payload
 
     return _json(await run_in_threadpool(_run_scrape))
 
@@ -417,9 +497,25 @@ routes = [
 app = Starlette(debug=False, routes=routes)
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> None:
     import uvicorn
 
+    default_host = os.environ.get("CRS_HOST", "127.0.0.1")
+    try:
+        default_port = int(os.environ.get("CRS_PORT", "8080"))
+    except ValueError:
+        default_port = 8080
+
+    parser = argparse.ArgumentParser(description="Run the Victreat Oncology Research Starlette web server.")
+    parser.add_argument("--host", default=default_host, help=f"Bind host (default: {default_host})")
+    parser.add_argument("--port", type=int, default=default_port, help=f"Bind port (default: {default_port})")
+    parser.add_argument("--log-level", default="warning", help="Uvicorn log level (default: warning)")
+    args = parser.parse_args(argv)
+
     print("\n  Victreat Oncology Research Platform")
-    print("  Open in browser: http://127.0.0.1:8080\n")
-    uvicorn.run(app, host="127.0.0.1", port=8080, log_level="warning")
+    print(f"  Open in browser: http://{args.host}:{args.port}\n")
+    uvicorn.run(app, host=args.host, port=args.port, log_level=args.log_level)
+
+
+if __name__ == "__main__":
+    main()

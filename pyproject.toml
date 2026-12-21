@@ -42,7 +42,6 @@ dependencies = [
     "beautifulsoup4>=4.12",
     "lxml>=5.0",
     "playwright>=1.44",
-    "pandas>=2.0",
 ]
 
 [project.optional-dependencies]
@@ -60,6 +59,7 @@ all = [
 
 [project.scripts]
 cancer-scraper = "cancer_scraper.cli:main"
+cancer-scraper-web = "web.server:main"
 
 [tool.setuptools.packages.find]
 include = ["cancer_scraper*", "web*"]

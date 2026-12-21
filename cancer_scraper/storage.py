@@ -75,6 +75,10 @@ class Storage:
         self._lock = threading.RLock()
         self.conn = sqlite3.connect(self.db_path, timeout=15.0, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
+        if self.db_path != ":memory:":
+            self.conn.execute("PRAGMA journal_mode=WAL")
+            self.conn.execute("PRAGMA synchronous=NORMAL")
+            self.conn.execute("PRAGMA busy_timeout=15000")
         self._create_schema()
 
     def _create_schema(self) -> None:

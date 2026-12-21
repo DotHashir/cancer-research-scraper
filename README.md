@@ -1,7 +1,7 @@
 # Smart Web Automation for Cancer Research Data Collection
 
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
-![Tests](https://img.shields.io/badge/tests-96%20passing-brightgreen.svg)
+![Tests](https://img.shields.io/badge/tests-99%20passing-brightgreen.svg)
 ![License: MIT](https://img.shields.io/badge/license-MIT-teal.svg)
 
 **Software Engineering – BESE-16 A&B Semester Project** · NSTP Partner: **Victreat Health Tech** (`info@victreat.com`)  
@@ -42,7 +42,7 @@ Every access attempt is **classified** (`ok`, `needs_javascript`, `cloudflare_ch
 │   ├── robots.py               # robots.txt compliance & caching
 │   └── storage.py              # SQLite persistence, schema migration & CSV/JSON export
 ├── web/                        # Standalone Starlette + Uvicorn web application & static frontend
-├── tests/                      # 96 offline unit, integration, CLI & UI smoke tests + fixtures
+├── tests/                      # 99 offline unit, integration, CLI & web API tests + fixtures
 ├── docs/                       # SRS, Design/UML diagrams, Test Plan & academic deliverables
 │   ├── deliverables/           # Proposal & IEEE 830 SRS documents (.docx / .pdf)
 │   └── diagrams/               # High-DPI architecture, sequence, activity, state & ER diagrams
@@ -113,6 +113,8 @@ python -m cancer_scraper export drugs --format json
 
 ```bash
 python -m web.server
+# or, if installed via pip install -e ".[all]":
+cancer-scraper-web --host 127.0.0.1 --port 8080
 ```
 
 Opens at `http://127.0.0.1:8080` with a landing overview and interactive research workspace:
@@ -129,7 +131,7 @@ Opens at `http://127.0.0.1:8080` with a landing overview and interactive researc
 python -m pytest -v
 ```
 
-**96 automated offline unit, integration, CLI & web smoke tests** (`pytest` + `responses` + Starlette ASGI harness + fake fetchers/sources) verify anti-bot/Cloudflare classification, `robots.txt` compliance & caching, HTTP/Browser fetcher behaviour (including post-wait Cloudflare re-checks), `ApiClient` backoff & `Retry-After` parsing, circuit-breaker cooldowns & recovery, HTML & entity extraction, PubMed/Europe PMC/ChEMBL/OpenFDA/ClinicalTrials.gov parsing, multi-source fail-over and drug merging, SQLite schema migration, CSV/JSON export, CLI validation, every pipeline branch, and the Starlette web frontend & REST API endpoints.
+**99 automated offline unit, integration, CLI & web API tests** (`pytest` + `responses` + Starlette ASGI harness + fake fetchers/sources) verify anti-bot/Cloudflare classification, `robots.txt` compliance & caching, HTTP/Browser fetcher behaviour (including post-wait Cloudflare re-checks), `ApiClient` backoff & `Retry-After` parsing, circuit-breaker cooldowns & recovery, HTML & entity extraction, PubMed/Europe PMC/ChEMBL/OpenFDA/ClinicalTrials.gov parsing, multi-source fail-over and drug merging, SQLite WAL mode & schema migration, `.env` loading, CSV/JSON export, CLI validation, every pipeline branch, and the Starlette web frontend & REST API endpoints.
 
 ---
 
@@ -139,7 +141,7 @@ python -m pytest -v
 - **[docs/deliverables/SE_Project_Proposal.docx](docs/deliverables/SE_Project_Proposal.docx)** — Initial Software Engineering project proposal.
 - **[docs/SRS.md](docs/SRS.md)** — Markdown edition of the SRS.
 - **[docs/Design_UML.md](docs/Design_UML.md)** & **[docs/diagrams/](docs/diagrams/)** — Architecture, Use Case, Class, Sequence, Activity, State Machine, and ER diagrams (Mermaid + high-DPI PNGs).
-- **[docs/Test_Plan.md](docs/Test_Plan.md)** — Test strategy, 96 automated test cases, full Requirements Traceability Matrix (`FR-01`–`FR-18` & `NFR-01`–`NFR-10`), and empirical evaluation protocol.
+- **[docs/Test_Plan.md](docs/Test_Plan.md)** — Test strategy, 99 automated test cases, full Requirements Traceability Matrix (`FR-01`–`FR-18` & `NFR-01`–`NFR-10`), and empirical evaluation protocol.
 
 ---
 
@@ -163,6 +165,8 @@ See [`.env.example`](.env.example) for a ready-to-copy template.
 | `CRS_RESPECT_ROBOTS` | `1` | Respect `robots.txt` (`0` to bypass on permitted hosts) |
 | `NCBI_API_KEY` | *(optional)* | Raises PubMed rate limit from 3 req/s to 10 req/s |
 | `OPENFDA_API_KEY` | *(optional)* | Raises OpenFDA daily quota |
+| `CRS_HOST` | `127.0.0.1` | Bind host for the Starlette web server |
+| `CRS_PORT` | `8080` | Bind port for the Starlette web server |
 
 ---
 

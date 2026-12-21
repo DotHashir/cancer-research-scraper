@@ -169,3 +169,119 @@ def test_web_app_smoke(tmp_path, monkeypatch):
     # Empty URL list returns a friendly 400 error
     status, _, body = _asgi_request(server.app, "POST", "/api/scrape", body=b'{"urls": ""}')
     assert status == 400 and "at least one URL" in json.loads(body)["error"]
+
+
+def test_load_dotenv_and_wal_mode(tmp_path, monkeypatch):
+    import os
+    from cancer_scraper.config import load_dotenv
+
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        '# comment\nCRS_TEST_KEY="hello world"\nCRS_TEST_EXISTING=\'from_file\'\nINVALID_LINE\n',
+        encoding="utf-8",
+    )
+    monkeypatch.delenv("CRS_TEST_KEY", raising=False)
+    monkeypatch.setenv("CRS_TEST_EXISTING", "from_env")
+
+    load_dotenv(env_file)
+    assert os.environ["CRS_TEST_KEY"] == "hello world"
+    assert os.environ["CRS_TEST_EXISTING"] == "from_env"
+
+    db = tmp_path / "wal.db"
+    with Storage(db) as s:
+        mode = s.conn.execute("PRAGMA journal_mode").fetchone()[0]
+        assert str(mode).lower() == "wal"
+
+
+def test_web_api_endpoints_and_validation(tmp_path, monkeypatch):
+    import json
+    from web import server
+
+    db = tmp_path / "web_full.db"
+    _seed_db(db)
+    monkeypatch.setattr(server, "settings", Settings(db_path=db, export_dir=tmp_path / "exp"))
+
+    # /api/pages with and without query filter
+    status, _, body = _asgi_request(server.app, "GET", "/api/pages", query="q=tnbc")
+    assert status == 200 and json.loads(body)["count"] == 1
+    status, _, body = _asgi_request(server.app, "GET", "/api/pages", query="q=nonexistent")
+    assert status == 200 and json.loads(body)["count"] == 0
+
+    # /api/logs valid and invalid limit
+    status, _, body = _asgi_request(server.app, "GET", "/api/logs", query="limit=2")
+    assert status == 200 and len(json.loads(body)["logs"]) == 2
+    status, _, body = _asgi_request(server.app, "GET", "/api/logs", query="limit=abc")
+    assert status == 400 and "Invalid integer" in json.loads(body)["error"]
+
+    # /api/related cross-links trial <-> page
+    status, _, body = _asgi_request(server.app, "GET", "/api/related", query="type=trials&id=NCT02819518")
+    assert status == 200
+    related = json.loads(body)
+    assert len(related["pages"]) == 1 and related["pages"][0]["url"] == "https://example.org/tnbc"
+
+    # /api/export invalid format & empty table CSV preserves header row
+    status, _, body = _asgi_request(server.app, "GET", "/api/export/trials", query="format=xml")
+    assert status == 400
+    with Storage(db) as s:
+        s.clear()
+    status, _, body = _asgi_request(server.app, "GET", "/api/export/trials", query="format=csv")
+    assert status == 200 and body.decode("utf-8").splitlines()[0].startswith("nct_id,")
+
+    # /api/demo/load populates dataset cleanly
+    status, _, body = _asgi_request(server.app, "POST", "/api/demo/load")
+    assert status == 200
+    demo = json.loads(body)
+    assert demo["ok"] is True and demo["counts"]["trials"] > 0
+
+    # /api/search validation errors
+    status, _, _ = _asgi_request(server.app, "POST", "/api/search", body=b"{not-json")
+    assert status == 400
+    status, _, _ = _asgi_request(server.app, "POST", "/api/search", body=b'{"type": "papers", "year_from": 2025, "year_to": 2020}')
+    assert status == 400
+    status, _, _ = _asgi_request(server.app, "POST", "/api/search", body=b'{"type": "trials", "limit": "bad"}')
+    assert status == 400
+
+
+def test_web_api_search_and_scrape_with_mock_pipeline(tmp_path, monkeypatch):
+    import json
+    from cancer_scraper.models import CollectionReport
+    from web import server
+
+    db = tmp_path / "web_mock.db"
+    monkeypatch.setattr(server, "settings", Settings(db_path=db, export_dir=tmp_path / "exp"))
+
+    class DummyPipeline:
+        def __init__(self, cfg, storage=None, on_event=None):
+            self.on_event = on_event or (lambda _: None)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            pass
+
+        def search(self, dtype, query="", condition="", limit=20, **filters):
+            self.on_event(f"mock search {dtype}")
+            return [ClinicalTrial(nct_id="NCT99999999", title="Mock Trial", status="RECRUITING")]
+
+        def collect_url(self, url, condition="", data_types=()):
+            self.on_event(f"mock collect {url}")
+            return CollectionReport(url=url, final_method=AccessMethod.API, used_alternative_source=True)
+
+    monkeypatch.setattr(server, "AccessPipeline", DummyPipeline)
+
+    status, _, body = _asgi_request(
+        server.app, "POST", "/api/search", body=b'{"type": "trials", "query": "mock", "limit": 5}'
+    )
+    assert status == 200
+    data = json.loads(body)
+    assert data["count"] == 1 and data["records"][0]["nct_id"] == "NCT99999999"
+
+    # Submitting 12 URLs truncates at 10 with an explicit warning
+    twelve_urls = "\n".join(f"https://example.org/{i}" for i in range(12))
+    payload = json.dumps({"urls": twelve_urls}).encode("utf-8")
+    status, _, body = _asgi_request(server.app, "POST", "/api/scrape", body=payload)
+    assert status == 200
+    scraped = json.loads(body)
+    assert len(scraped["results"]) == 10
+    assert scraped["truncated"] is True and "10 of 12" in scraped["warning"]

@@ -2,7 +2,7 @@
 ## Smart Web Automation for Cancer Research Data Collection
 
 **Course:** Software Engineering – BESE-16 A&B · **Client:** Victreat Health Tech  
-**Test Suite Status:** **96 / 96 Automated Tests Passing (`python -m pytest -v`)**
+**Test Suite Status:** **99 / 99 Automated Tests Passing (`python -m pytest -v`)**
 
 ---
 
@@ -24,7 +24,7 @@ Verify that every functional requirement (`FR-01` – `FR-18`) and non-functiona
 
 ---
 
-## 3. Automated Test Suite Summary (96 Test Cases)
+## 3. Automated Test Suite Summary (99 Test Cases)
 
 | Test File | Count | Requirements Covered | Key Scenarios Verified |
 |---|---:|---|---|
@@ -36,8 +36,8 @@ Verify that every functional requirement (`FR-01` – `FR-18`) and non-functiona
 | `tests/test_storage.py` | 9 | FR-16, FR-17, FR-18, NFR-07, NFR-08, NFR-10 | Trials/Papers/Drugs/Pages SQLite CRUD, idempotent `INSERT OR REPLACE` deduplication, per-method success/challenge rate aggregation (`access_stats`), CSV & JSON export validation, header-preserving empty CSV export, input validation, automatic `ALTER TABLE` schema migration |
 | `tests/test_pipeline.py` | 12 | FR-01 – FR-09, FR-11, FR-12, FR-13, NFR-05 | Tier-1 HTTP success + NCT enrichment, URL NCT priority over page links, Tier-2 Playwright fallback on JS shell, at-most-one browser load on timeout (`FR-03`), circuit recovery on browser success, Cloudflare challenge single browser check + API fallback + domain cooldown skip, 429 non-escalation, single transient HTTP retry, `robots.txt` disallow handling, graceful API error logging |
 | `tests/test_pipeline_multitype.py` | 6 | FR-11, FR-12, FR-14, FR-15, NFR-06 | Automatic fail-over from PubMed failure to Europe PMC, ChEMBL + OpenFDA drug merging by normalized INN, simultaneous enrichment of NCT + PMID + drug names from one article, multi-type fallback on blocked URLs, `--types` filtering, invalid data-type rejection |
-| `tests/test_cli_and_dashboard.py` | 4 | FR-17, FR-18, NFR-05, NFR-09, NFR-10 | CLI `stats`, `list` (`trials`, `papers`, `drugs`, `pages`), `export`, `scrape-file` missing/empty file handling, `--limit`/`--types` validation, non-mutating `Settings` isolation; Starlette web app ASGI smoke test covering `/`, `/workspace`, `/api/summary`, `/api/records/*`, `/api/export/*`, and empty-URL validation |
-| **Total** | **96** | **FR-01–FR-18, NFR-01–NFR-10** | **100% passing offline suite** |
+| `tests/test_cli_and_dashboard.py` | 7 | FR-17, FR-18, NFR-05, NFR-09, NFR-10 | CLI `stats`, `list` (`trials`, `papers`, `drugs`, `pages`), `export`, `scrape-file` missing/empty file handling, `--limit`/`--types` validation, non-mutating `Settings` isolation; `.env` loading & SQLite WAL mode; Starlette web app ASGI tests covering `/`, `/workspace`, `/api/summary`, `/api/records/*`, `/api/pages`, `/api/logs`, `/api/related`, `/api/demo/load`, `/api/export/*` (incl. header-preserving empty CSV), `/api/search`, and `/api/scrape` validation & batch truncation |
+| **Total** | **99** | **FR-01–FR-18, NFR-01–NFR-10** | **100% passing offline suite** |
 
 ---
 
@@ -63,8 +63,8 @@ Verify that every functional requirement (`FR-01` – `FR-18`) and non-functiona
 | **FR-14** | Search PubMed papers with automatic fail-over to Europe PMC | `sources/papers.py`, `pipeline.py` | `test_papers_and_drugs.py`, `test_pipeline_multitype.py` | Verified |
 | **FR-15** | Search cancer drugs merging ChEMBL pharmacology + OpenFDA labels | `sources/drugs.py`, `models.py`, `pipeline.py` | `test_papers_and_drugs.py`, `test_pipeline_multitype.py` | Verified |
 | **FR-16** | Deduplicated SQLite persistence across all 5 tables | `storage.py` | `test_storage.py` | Verified |
-| **FR-17** | Filter stored records and export any table to CSV / JSON | `storage.py`, `cli.py`, `dashboard/app.py` | `test_storage.py`, `test_cli_and_dashboard.py` | Verified |
-| **FR-18** | Log every attempt and compute per-method access statistics | `storage.py`, `cli.py`, `dashboard/app.py` | `test_storage.py`, `test_cli_and_dashboard.py` | Verified |
+| **FR-17** | Filter stored records and export any table to CSV / JSON | `storage.py`, `cli.py`, `web/server.py` | `test_storage.py`, `test_cli_and_dashboard.py` | Verified |
+| **FR-18** | Log every attempt and compute per-method access statistics | `storage.py`, `cli.py`, `web/server.py` | `test_storage.py`, `test_cli_and_dashboard.py` | Verified |
 
 ### Non-Functional Requirements
 
