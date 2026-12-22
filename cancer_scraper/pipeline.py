@@ -17,8 +17,10 @@ the failure tracker so failing domains are not retried repeatedly.
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
 
 from .config import Settings, settings as default_settings
 from .extractor import build_query, extract_page, find_dois, find_drug_names, find_nct_ids, find_pmids
@@ -70,22 +72,25 @@ class AccessPipeline:
             self.cfg.failure_threshold, self.cfg.failure_cooldown, self.cfg.min_domain_interval
         )
         self.on_event = on_event or (lambda msg: log.info(msg))
+        self._lock = threading.Lock()
 
     # ------------------------------------------------------------------ helpers
     def _record(self, report: CollectionReport, result: FetchResult) -> FetchResult:
-        report.attempts.append(result)
-        self.storage.log_attempt(result)
-        if result.method is not AccessMethod.API:
-            self.tracker.record(result.url, result.status, result.retry_after)
-        self.on_event(f"[{result.method.value}] {result.status.value} ({result.http_status or '-'}) – {result.detail}")
+        with self._lock:
+            report.attempts.append(result)
+            self.storage.log_attempt(result)
+            if result.method is not AccessMethod.API:
+                self.tracker.record(result.url, result.status, result.retry_after)
+            self.on_event(f"[{result.method.value}] {result.status.value} ({result.http_status or '-'}) – {result.detail}")
         return result
 
     def _attempt(self, report: CollectionReport, fetcher: Fetcher, url: str,
-                 max_retries: int | None = None) -> FetchResult:
+                 max_retries: int | None = None, throttle: bool = True) -> FetchResult:
         retries = self.cfg.max_retries if max_retries is None else max_retries
         result = None
         for attempt in range(retries + 1):
-            self.tracker.wait_turn(url)
+            if throttle or attempt > 0:
+                self.tracker.wait_turn(url)
             result = self._record(report, fetcher.fetch(url))
             if not result.status.is_transient or attempt == retries:
                 break
@@ -161,8 +166,12 @@ class AccessPipeline:
                 page_result = r
             elif r.status in BROWSER_ELIGIBLE and self.browser is not None:
                 # Level 2 – browser: at most one evaluation attempt (SRS FR-03).
+                # Skip the inter-request sleep when escalating immediately from an empty JS shell.
                 self.on_event("Plain request insufficient – evaluating browser automation")
-                b = self._attempt(report, self.browser, url, max_retries=0)
+                b = self._attempt(
+                    report, self.browser, url, max_retries=0,
+                    throttle=r.status is not AccessStatus.NEEDS_JAVASCRIPT,
+                )
                 if b.ok:
                     page_result = b
                 elif b.status.is_access_denial:
@@ -203,10 +212,23 @@ class AccessPipeline:
             "drugs": page.drug_names,
         }
         caps = {"trials": alt_limit, "papers": alt_limit, "drugs": min(alt_limit, 5)}
-        for t in data_types:
-            ids = (url_ids[t] or page_ids[t])[: caps[t]]
-            if ids:
+        tasks = [
+            (t, (url_ids[t] or page_ids[t])[: caps[t]])
+            for t in data_types
+        ]
+        tasks = [(t, ids) for t, ids in tasks if ids]
+        if len(tasks) <= 1:
+            for t, ids in tasks:
                 self._set(report, t, self._from_sources(t, lambda s, ids=ids: s.get_by_ids(ids), report))
+            return
+
+        with ThreadPoolExecutor(max_workers=len(tasks)) as pool:
+            futures = {
+                t: pool.submit(self._from_sources, t, lambda s, ids=ids: s.get_by_ids(ids), report)
+                for t, ids in tasks
+            }
+            for t, fut in futures.items():
+                self._set(report, t, fut.result())
 
     def _alternative(self, report, url, condition, data_types, alt_limit) -> None:
         self.on_event("Page inaccessible – searching alternative official sources")
@@ -215,7 +237,8 @@ class AccessPipeline:
         query = build_query(url)
         cond = condition or "cancer"
         self.on_event(f"Alternative-source query: term='{query}' condition='{cond}'")
-        for t in data_types:
+
+        def _fetch_type(t: str) -> list[Record]:
             records: list[Record] = []
             if url_ids[t]:
                 records = self._from_sources(t, lambda s, ids=url_ids[t]: s.get_by_ids(ids), report)
@@ -227,7 +250,16 @@ class AccessPipeline:
                 else:
                     call = lambda s, lim=limit: s.search(query=query, condition=cond, limit=lim)
                 records = self._from_sources(t, call, report)
-            self._set(report, t, records)
+            return records
+
+        if len(data_types) <= 1:
+            for t in data_types:
+                self._set(report, t, _fetch_type(t))
+        else:
+            with ThreadPoolExecutor(max_workers=len(data_types)) as pool:
+                futures = {t: pool.submit(_fetch_type, t) for t in data_types}
+                for t, fut in futures.items():
+                    self._set(report, t, fut.result())
         if report.records:
             report.final_method = AccessMethod.API
 

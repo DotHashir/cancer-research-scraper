@@ -182,6 +182,28 @@ def test_browser_fetcher_handles_unavailable_playwright(monkeypatch):
     assert "Browser unavailable" in res.detail
 
 
+def test_browser_fetcher_skips_networkidle_when_content_renders():
+    class _FastPage(_FakePage):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.networkidle_called = False
+            self.wait_fn_called = False
+
+        def wait_for_function(self, expr: str, arg=None, timeout: int = 5000) -> None:
+            self.wait_fn_called = True
+
+        def wait_for_load_state(self, state: str, timeout: int = 10000) -> None:
+            self.networkidle_called = True
+
+    page = _FastPage(_FakeResponse(200, {}), [LONG_HTML])
+    bf = BrowserFetcher(challenge_wait_s=0.1)
+    bf._browser = _FakeBrowser(page)
+    res = bf.fetch("https://spa.example.org/")
+    assert res.status is AccessStatus.OK
+    assert page.wait_fn_called is True
+    assert page.networkidle_called is False
+
+
 # ------------------------------------------------------------------ ApiClient
 @responses.activate
 def test_api_client_retries_429_http_date_and_500(monkeypatch):

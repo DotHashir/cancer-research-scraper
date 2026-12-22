@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from urllib.parse import urlparse
 from urllib.robotparser import RobotFileParser
 
@@ -15,10 +16,12 @@ class RobotsChecker:
         self.session = session or requests.Session()
         self._owns_session = session is None
         self._cache: dict[str, RobotFileParser | None] = {}
+        self._lock = threading.Lock()
 
     def _load(self, base: str) -> RobotFileParser | None:
-        if base in self._cache:
-            return self._cache[base]
+        with self._lock:
+            if base in self._cache:
+                return self._cache[base]
         parser: RobotFileParser | None = RobotFileParser()
         try:
             resp = self.session.get(f"{base}/robots.txt", timeout=self.timeout, headers={"User-Agent": self.user_agent})
@@ -28,7 +31,8 @@ class RobotsChecker:
                 parser.parse(resp.text.splitlines())
         except requests.RequestException:
             parser = None
-        self._cache[base] = parser
+        with self._lock:
+            self._cache[base] = parser
         return parser
 
     def allowed(self, url: str) -> bool:

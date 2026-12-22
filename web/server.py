@@ -32,11 +32,22 @@ from cancer_scraper.config import settings
 from cancer_scraper.failure_tracker import domain_of
 from cancer_scraper.models import DATA_TYPES
 from cancer_scraper.pipeline import AccessPipeline
+from cancer_scraper.robots import RobotsChecker
 from cancer_scraper.storage import ACCESS_LOG_COLUMNS, TABLES, Storage
 from web.demo_data import PIPELINE_SCENARIOS, load_presentation_dataset
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 NO_CACHE_HEADERS = {"Cache-Control": "no-store, max-age=0"}
+_REAL_PIPELINE = AccessPipeline
+_ROBOTS_CACHE: dict[str, RobotsChecker] = {}
+
+
+def _robots_for(user_agent: str) -> RobotsChecker:
+    rc = _ROBOTS_CACHE.get(user_agent)
+    if rc is None:
+        rc = RobotsChecker(user_agent)
+        _ROBOTS_CACHE[user_agent] = rc
+    return rc
 
 
 def _storage() -> Storage:
@@ -430,18 +441,31 @@ async def api_scrape(request: Request):
     types = types or list(DATA_TYPES)
     enable_browser = bool(body.get("enable_browser", settings.enable_browser))
     respect_robots = bool(body.get("respect_robots", settings.respect_robots_txt))
+    try:
+        alt_limit = _parse_int(body.get("alt_limit"), 5, field="alt_limit", min_value=1, max_value=20)
+    except ValueError as exc:
+        return _json({"error": str(exc)}, status_code=400)
 
     events: list[str] = []
     if warning:
         events.append(warning)
     results: list[dict[str, Any]] = []
     cfg = replace(settings, enable_browser=enable_browser, respect_robots_txt=respect_robots)
+    robots = _robots_for(cfg.user_agent) if respect_robots else None
 
     def _run_scrape() -> dict[str, Any]:
+        is_real = AccessPipeline is _REAL_PIPELINE
+        pipeline_kw: dict[str, Any] = {"storage": None, "on_event": events.append}
+        if is_real and robots is not None:
+            pipeline_kw["robots"] = robots
         with _storage() as s:
-            with AccessPipeline(cfg, storage=s, on_event=events.append) as p:
+            pipeline_kw["storage"] = s
+            with AccessPipeline(cfg, **pipeline_kw) as p:
                 for u in batch_urls:
-                    res = p.collect_url(u, condition=condition, data_types=types)
+                    if is_real:
+                        res = p.collect_url(u, condition=condition, alt_limit=alt_limit, data_types=types)
+                    else:
+                        res = p.collect_url(u, condition=condition, data_types=types)
                     results.append({
                         "url": u,
                         "success": res.success,

@@ -84,6 +84,44 @@ class ChEMBLSource(AlternativeSource):
         drug.indications = format_indications(ind.get("drug_indications", []))
         return drug
 
+    def _enrich_many(self, drugs: list[CancerDrug]) -> list[CancerDrug]:
+        """Batch mechanism & indication lookups across multiple drugs in 2 API calls instead of 2*N."""
+        if len(drugs) <= 1:
+            return [self._enrich(d) for d in drugs]
+        parent_ids = list(dict.fromkeys(
+            self._parents.get(d.chembl_id, d.chembl_id) for d in drugs if d.chembl_id
+        ))
+        if not parent_ids:
+            return drugs
+        ids_csv = ",".join(parent_ids)
+        mech_rows = self.client.get_json(
+            f"{CHEMBL}/mechanism.json",
+            {"parent_molecule_chembl_id__in": ids_csv, "limit": max(len(parent_ids) * 20, 100)},
+        ).get("mechanisms", [])
+        ind_rows = self.client.get_json(
+            f"{CHEMBL}/drug_indication.json",
+            {"parent_molecule_chembl_id__in": ids_csv, "limit": max(len(parent_ids) * 100, 300)},
+        ).get("drug_indications", [])
+
+        mechs_by_cid: dict[str, list[str]] = {}
+        for m in mech_rows:
+            cid = m.get("parent_molecule_chembl_id") or m.get("molecule_chembl_id")
+            moa = m.get("mechanism_of_action")
+            if cid and moa:
+                mechs_by_cid.setdefault(cid, []).append(moa)
+
+        inds_by_cid: dict[str, list[dict[str, Any]]] = {}
+        for row in ind_rows:
+            cid = row.get("parent_molecule_chembl_id") or row.get("molecule_chembl_id")
+            if cid:
+                inds_by_cid.setdefault(cid, []).append(row)
+
+        for d in drugs:
+            cid = self._parents.get(d.chembl_id, d.chembl_id)
+            d.mechanisms = list(dict.fromkeys(mechs_by_cid.get(cid, [])))
+            d.indications = format_indications(inds_by_cid.get(cid, []))
+        return drugs
+
     def _molecules(self, params: dict[str, Any]) -> list[dict[str, Any]]:
         mols = self.client.get_json(f"{CHEMBL}/molecule.json", params).get("molecules", [])
         self._remember_parents(mols)
@@ -114,7 +152,7 @@ class ChEMBLSource(AlternativeSource):
                     unique.append(m)
             mols = unique
         else:
-            params = {"limit": 1000, **chembl_condition_filter(condition or "cancer")}
+            params = {"limit": min(max(limit * 25, 100), 300), **chembl_condition_filter(condition or "cancer")}
             if approved_only:
                 params["max_phase_for_ind"] = 4
             inds = self.client.get_json(f"{CHEMBL}/drug_indication.json", params).get("drug_indications", [])
@@ -131,10 +169,10 @@ class ChEMBLSource(AlternativeSource):
         drugs = [parse_chembl_molecule(m) for m in mols if m.get("pref_name")]
         if approved_only:
             drugs = [d for d in drugs if (d.max_phase or 0) >= 4]
-        return [self._enrich(d) for d in drugs[:limit]]
+        return self._enrich_many(drugs[:limit])
 
     def get_by_ids(self, ids: list[str]) -> list[CancerDrug]:
-        out = []
+        parsed: list[CancerDrug] = []
         for raw in dict.fromkeys(ids):
             key = raw.strip()
             if key.upper().startswith("CHEMBL"):
@@ -143,8 +181,8 @@ class ChEMBLSource(AlternativeSource):
                 mols = self._molecules({"pref_name__iexact": key, "limit": 1}) or self._molecules(
                     {"molecule_synonyms__molecule_synonym__iexact": key, "limit": 1})
             if mols:
-                out.append(self._enrich(parse_chembl_molecule(mols[0])))
-        return out
+                parsed.append(parse_chembl_molecule(mols[0]))
+        return self._enrich_many(parsed)
 
     def close(self) -> None:
         self.client.close()

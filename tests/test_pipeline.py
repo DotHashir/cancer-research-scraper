@@ -156,3 +156,17 @@ def test_browser_success_recovers_domain_circuit(cfg, storage, fixture_text):
     r2 = p.collect_url("https://js-protected.example.org/p2")
     assert r2.attempts[0].status is not AccessStatus.SKIPPED_FAILING_DOMAIN
     assert r2.final_method is AccessMethod.BROWSER
+
+
+def test_js_escalation_skips_inter_request_sleep(cfg, storage, fixture_text):
+    sleeps: list[float] = []
+    tracker = FailureTracker(2, 900, min_interval=2.0, clock=lambda: 10.0, sleeper=sleeps.append)
+    http = FakeFetcher(AccessMethod.HTTP, [(AccessStatus.NEEDS_JAVASCRIPT, "<div id=root></div>")])
+    browser = FakeFetcher(AccessMethod.BROWSER, [(AccessStatus.OK, fixture_text("article.html"))])
+    p = AccessPipeline(
+        cfg, storage=storage, http_fetcher=http, browser_fetcher=browser,
+        sources=[FakeSource()], robots=None, tracker=tracker, on_event=lambda m: None,
+    )
+    r = p.collect_url("https://spa.example.org/")
+    assert r.final_method is AccessMethod.BROWSER
+    assert sleeps == []

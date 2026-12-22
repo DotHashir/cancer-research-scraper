@@ -5,6 +5,7 @@ Docs: https://clinicaltrials.gov/data-api/api
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import requests
@@ -125,9 +126,19 @@ class ClinicalTrialsGovSource(AlternativeSource):
         return trials[:limit]
 
     def get_by_ids(self, ids: list[str]) -> list[ClinicalTrial]:
-        out: list[ClinicalTrial] = []
-        for nct in dict.fromkeys(i.upper() for i in ids):
+        unique_ids = list(dict.fromkeys(i.upper() for i in ids))
+        if len(unique_ids) <= 1:
+            out: list[ClinicalTrial] = []
+            for nct in unique_ids:
+                data = self._get(f"/studies/{nct}", {"format": "json"})
+                if data:
+                    out.append(parse_study(data))
+            return out
+
+        def _fetch_one(nct: str) -> ClinicalTrial | None:
             data = self._get(f"/studies/{nct}", {"format": "json"})
-            if data:
-                out.append(parse_study(data))
-        return out
+            return parse_study(data) if data else None
+
+        with ThreadPoolExecutor(max_workers=min(5, len(unique_ids))) as pool:
+            results = list(pool.map(_fetch_one, unique_ids))
+        return [r for r in results if r is not None]

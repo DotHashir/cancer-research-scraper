@@ -138,8 +138,10 @@ class PubMedSource(AlternativeSource):
 
     def get_by_ids(self, ids: list[str]) -> list[ResearchPaper]:
         pmids, dois = split_paper_ids(ids)
-        for doi in dois:
-            pmids += self._esearch(f"{doi}[doi]", 1)
+        if dois:
+            # Resolve all DOIs in a single esearch query instead of one throttled call per DOI.
+            doi_query = " OR ".join(f"{doi}[doi]" for doi in dois)
+            pmids += self._esearch(doi_query, max(len(dois) * 2, 10))
         return self._efetch(list(dict.fromkeys(pmids))) if pmids else []
 
     def close(self) -> None:

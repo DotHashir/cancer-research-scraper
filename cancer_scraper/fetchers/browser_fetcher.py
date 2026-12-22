@@ -19,7 +19,7 @@ from .base import Fetcher
 
 
 class BrowserFetcher(Fetcher):
-    def __init__(self, timeout_ms: int = 30000, min_content_chars: int = 400, headless: bool = True, challenge_wait_s: float = 6.0):
+    def __init__(self, timeout_ms: int = 30000, min_content_chars: int = 400, headless: bool = True, challenge_wait_s: float = 4.0):
         self.timeout_ms = timeout_ms
         self.min_content_chars = min_content_chars
         self.headless = headless
@@ -44,20 +44,43 @@ class BrowserFetcher(Fetcher):
                                detail=f"Browser unavailable: {exc}")
 
         context = browser.new_context(viewport={"width": 1366, "height": 850}, locale="en-US")
+        # Skip heavy non-text assets (images, video, fonts) so JS SPAs render much faster.
+        if hasattr(context, "route"):
+            context.route(
+                "**/*",
+                lambda route: route.abort()
+                if route.request.resource_type in ("image", "media", "font")
+                else route.continue_(),
+            )
         page = context.new_page()
         try:
             response = page.goto(url, wait_until="domcontentloaded", timeout=self.timeout_ms)
-            try:
-                page.wait_for_load_state("networkidle", timeout=min(10000, self.timeout_ms))
-            except Exception:
-                pass  # some sites never go idle; content is usually present anyway
-
-            # Normal reading behaviour: pause and scroll so lazy-loaded content renders.
-            for _ in range(3):
-                page.mouse.wheel(0, random.randint(500, 900))
-                page.wait_for_timeout(random.randint(300, 700))
-
             http_status = response.status if response else None
+
+            # Wait until JS renders meaningful visible text instead of hanging for 10s on
+            # networkidle (many SPAs keep analytics/telemetry connections open indefinitely).
+            rendered = False
+            if http_status == 200 and hasattr(page, "wait_for_function"):
+                try:
+                    page.wait_for_function(
+                        "(minLen) => document.body && document.body.innerText.trim().length >= minLen",
+                        arg=self.min_content_chars,
+                        timeout=min(5000, self.timeout_ms),
+                    )
+                    rendered = True
+                except Exception:
+                    pass
+            if not rendered:
+                try:
+                    page.wait_for_load_state("networkidle", timeout=min(2500, self.timeout_ms))
+                except Exception:
+                    pass  # some sites never go idle; content is usually present anyway
+
+            # Light scroll on 200 OK pages to trigger lazy-loaded sections without adding multi-second sleeps.
+            if http_status == 200:
+                page.mouse.wheel(0, random.randint(500, 900))
+                page.wait_for_timeout(150)
+
             headers = dict(response.headers) if response else {}
             html = page.content()
             status, reason = classify_response(http_status, html, headers, self.min_content_chars)
